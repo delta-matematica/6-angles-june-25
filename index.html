@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ANGLES - Delta Matemática</title>
+<style>
+  :root{
+    --bg1:#020814;
+    --bg2:#06172f;
+    --navy:#081d3c;
+    --gold:#f4c542;
+    --gold2:#ffe38a;
+    --white:#ffffff;
+    --soft:#dce7f7;
+    --card:rgba(5,22,47,0.82);
+    --line:#f7fbff;
+    --blueGlow:#5da9ff;
+    --danger:#ff7d7d;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Avenir Next", "Segoe UI", Arial, sans-serif;
+    color:var(--white);
+    background:
+      radial-gradient(circle at 15% 18%, rgba(244,197,66,.18), transparent 28%),
+      radial-gradient(circle at 86% 76%, rgba(93,169,255,.14), transparent 32%),
+      radial-gradient(circle at 50% -10%, rgba(255,255,255,.08), transparent 35%),
+      linear-gradient(135deg,#01040c 0%, var(--bg2) 48%, #010711 100%);
+    overflow:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(244,197,66,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(244,197,66,.055) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(circle at center, black 0 55%, transparent 78%);
+    pointer-events:none;
+  }
+  body::after{
+    content:"Δ";
+    position:fixed;
+    right:5vw; bottom:-4vw;
+    font-size:30vw;
+    font-weight:900;
+    color:rgba(244,197,66,.035);
+    pointer-events:none;
+  }
+  .screen{
+    position:absolute; inset:0;
+    display:none;
+    padding:34px;
+    animation:fadeIn .35s ease both;
+  }
+  .screen.active{display:flex}
+  @keyframes fadeIn{from{opacity:0; transform:scale(.985)} to{opacity:1; transform:scale(1)}}
+
+  #home{
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+  }
+  .brand{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    padding:9px 20px;
+    border:1px solid rgba(244,197,66,.45);
+    border-radius:999px;
+    background:rgba(5,22,47,.65);
+    color:var(--gold2);
+    letter-spacing:.12em;
+    font-size:clamp(13px,1.2vw,18px);
+    font-weight:800;
+    margin-bottom:18px;
+    box-shadow:0 0 22px rgba(244,197,66,.10);
+  }
+  .main-title{
+    font-family:"Tenorite Display", "Segoe UI", sans-serif;
+    letter-spacing:.14em;
+    font-size:clamp(70px,11vw,165px);
+    line-height:.86;
+    margin:0 0 16px;
+    color:#fff;
+    text-shadow:0 0 16px rgba(244,197,66,.55), 0 18px 42px rgba(0,0,0,.55);
+  }
+  .subtitle{
+    margin:0 0 42px;
+    color:var(--soft);
+    font-size:clamp(18px,2vw,30px);
+    letter-spacing:.06em;
+  }
+  .buttons{
+    display:grid;
+    grid-template-columns:repeat(5, minmax(145px, 1fr));
+    gap:18px;
+    width:min(1160px, 94vw);
+  }
+  button{
+    border:1px solid rgba(244,197,66,.62);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)),
+      linear-gradient(135deg, rgba(8,33,68,.98), rgba(4,15,34,.98));
+    color:#fff;
+    border-radius:24px;
+    padding:20px 14px;
+    font-size:clamp(16px,1.55vw,23px);
+    font-weight:900;
+    letter-spacing:.05em;
+    cursor:pointer;
+    box-shadow:0 16px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.18);
+    transition:.22s ease;
+    text-transform:uppercase;
+    position:relative;
+    overflow:hidden;
+  }
+  button::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(120deg, transparent 0%, rgba(244,197,66,.24) 45%, transparent 72%);
+    transform:translateX(-120%);
+    transition:.55s ease;
+  }
+  button:hover{transform:translateY(-5px) scale(1.025); border-color:rgba(255,227,138,.95); box-shadow:0 20px 46px rgba(0,0,0,.48), 0 0 26px rgba(244,197,66,.18)}
+  button:hover::before{transform:translateX(120%)}
+  .btn-icon{display:block; font-size:34px; line-height:1; margin-bottom:8px; color:var(--gold)}
+  .back{
+    position:absolute; left:28px; top:24px;
+    padding:12px 20px;
+    border-radius:999px;
+    font-size:15px;
+    width:auto;
+    z-index:10;
+  }
+  .topic{
+    width:100%; height:100%;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+  }
+  .topic h1{
+    font-size:clamp(36px,5vw,78px);
+    margin:0;
+    letter-spacing:.10em;
+    text-transform:uppercase;
+    color:#fff;
+    text-shadow:0 0 16px rgba(244,197,66,.46);
+  }
+  .stage{
+    width:min(1100px, 94vw);
+    height:min(620px, 70vh);
+    background:
+      radial-gradient(circle at 20% 15%, rgba(244,197,66,.10), transparent 30%),
+      linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.026)),
+      var(--card);
+    border:1px solid rgba(244,197,66,.46);
+    border-radius:32px;
+    box-shadow:0 28px 80px rgba(0,0,0,.46), inset 0 0 70px rgba(93,169,255,.045);
+    position:relative;
+    overflow:hidden;
+  }
+  .stage::before{
+    content:"";
+    position:absolute; inset:16px;
+    border:1px solid rgba(255,255,255,.07);
+    border-radius:24px;
+    pointer-events:none;
+  }
+  svg{width:100%; height:100%; display:block; position:relative; z-index:1}
+  .caption{
+    position:absolute;
+    left:32px; right:32px; bottom:24px;
+    text-align:center;
+    font-size:clamp(22px,2.4vw,36px);
+    font-weight:900;
+    color:var(--gold2);
+    text-shadow:0 2px 12px rgba(0,0,0,.7);
+    z-index:2;
+  }
+  .line{stroke:var(--line); stroke-width:7; stroke-linecap:round; filter:drop-shadow(0 0 7px rgba(255,255,255,.18))}
+  .thin{stroke:var(--gold); stroke-width:4; stroke-linecap:round; fill:none; filter:drop-shadow(0 0 7px rgba(244,197,66,.5))}
+  .orange{stroke:var(--gold); stroke-width:9; stroke-linecap:round; filter:drop-shadow(0 0 12px rgba(244,197,66,.55))}
+  .fill-orange{fill:rgba(244,197,66,.22); stroke:var(--gold2); stroke-width:5; filter:drop-shadow(0 0 8px rgba(244,197,66,.35))}
+  .txt{fill:#fff; font-size:34px; font-weight:900; text-anchor:middle; dominant-baseline:middle}
+  .goldtxt{fill:#ffe38a; font-size:42px; font-weight:900; text-anchor:middle; dominant-baseline:middle}
+
+  .oppA{animation:pulseA 2s ease-in-out infinite}
+  .oppB{animation:pulseB 2s ease-in-out infinite}
+  @keyframes pulseA{0%,100%{opacity:.25}50%{opacity:.95}}
+  @keyframes pulseB{0%,100%{opacity:.95}50%{opacity:.25}}
+
+  .triArc1{animation:triMove1 4s ease-in-out infinite}
+  .triArc2{animation:triMove2 4s ease-in-out infinite}
+  .triArc3{animation:triMove3 4s ease-in-out infinite}
+  @keyframes triMove1{0%,45%{transform:translate(0,0)}70%,100%{transform:translate(310px,-150px)}}
+  @keyframes triMove2{0%,45%{transform:translate(0,0)}70%,100%{transform:translate(-10px,-315px)}}
+  @keyframes triMove3{0%,45%{transform:translate(0,0)}70%,100%{transform:translate(-300px,-150px)}}
+
+  .quadArc{transform-origin:center; animation:quadSpin 5s ease-in-out infinite}
+  @keyframes quadSpin{0%,35%{transform:translate(0,0)}65%,100%{transform:translate(0,-210px)}}
+
+  .transversal{animation:slideTrans 4s ease-in-out infinite alternate}
+  .parallelGlow{animation:glow 2s ease-in-out infinite alternate}
+  .corresponding{animation:pulseA 2s ease-in-out infinite}
+  @keyframes slideTrans{from{transform:translateX(-65px)} to{transform:translateX(65px)}}
+  @keyframes glow{from{filter:drop-shadow(0 0 3px rgba(244,197,66,.35))} to{filter:drop-shadow(0 0 16px rgba(244,197,66,.95))}}
+
+  .angles-ui{
+    position:absolute;
+    right:26px;
+    top:24px;
+    width:min(280px, 26vw);
+    min-width:240px;
+    padding:18px 18px 16px;
+    border-radius:22px;
+    background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)), rgba(4,15,34,.85);
+    border:1px solid rgba(244,197,66,.45);
+    z-index:5;
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+  }
+  .angles-ui .small{
+    color:var(--soft);
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .angles-ui .big{
+    color:#fff;
+    font-size:40px;
+    font-weight:900;
+    line-height:1;
+    margin-bottom:8px;
+  }
+  .angles-ui .type{
+    color:var(--gold2);
+    font-size:22px;
+    font-weight:900;
+    margin-bottom:12px;
+  }
+  .angles-ui .hint{
+    color:var(--soft);
+    font-size:14px;
+    line-height:1.35;
+  }
+  .grab-label{
+    fill:#dce7f7;
+    font-size:22px;
+    font-weight:800;
+    text-anchor:middle;
+  }
+  .drag-handle{cursor:grab}
+  .drag-handle:active{cursor:grabbing}
+  .right-mark{stroke:var(--gold2); stroke-width:5; fill:none; opacity:0}
+  .right-mark.show{opacity:1}
+
+  .topic-scroll{justify-content:center; overflow:hidden; padding-top:34px}
+  .topic-scroll .stage, .topic-scroll .topic-info-panel{flex-shrink:0}
+  .opposite-stage{height:min(620px, 70vh); min-height:430px}
+  .topic-info-panel{
+    width:min(1100px, 94vw);
+    margin-top:10px;
+    margin-bottom:18px;
+    padding:18px 22px;
+    border-radius:24px;
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), rgba(5,22,47,.78);
+    border:1px solid rgba(244,197,66,.42);
+    box-shadow:0 16px 40px rgba(0,0,0,.34);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:16px 18px;
+    text-align:center;
+  }
+  .topic-info-panel .note{
+    flex:1 1 100%;
+    color:var(--soft);
+    font-size:18px;
+    line-height:1.35;
+  }
+  .oppHint{
+    flex:1 1 100%;
+    color:#fff;
+    font-size:20px;
+    font-weight:800;
+  }
+  .measure-stack{
+    min-width:250px;
+    padding:16px 20px;
+    border-radius:22px;
+    background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), rgba(4,15,34,.85);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  .measure-stack.gold{border:1px solid rgba(244,197,66,.55)}
+  .measure-stack.blue{border:1px solid rgba(160,210,255,.45)}
+  .measure-stack .small{
+    color:var(--soft);
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .measure-stack .big{
+    font-size:42px;
+    font-weight:900;
+    line-height:1;
+    margin-bottom:8px;
+  }
+  .measure-stack.gold .big, .measure-stack.gold .pair-label{color:var(--gold2)}
+  .measure-stack.blue .big, .measure-stack.blue .pair-label{color:#dff0ff}
+  .measure-stack .pair-label{font-size:22px; font-weight:900}
+  .opp-handle{cursor:grab}
+  .opp-handle:active{cursor:grabbing}
+  .opp-figure-value{
+    font-size:30px;
+    font-weight:900;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    paint-order:stroke;
+    stroke:rgba(2,8,20,.75);
+    stroke-width:6px;
+    letter-spacing:.02em;
+  }
+  .opp-figure-value.gold{fill:var(--gold2)}
+  .opp-figure-value.blue{fill:#dff0ff}
+  .tri-handle{cursor:grab}
+  .tri-handle:active{cursor:grabbing}
+  .tri-angle-value{
+    fill:#ffffff;
+    font-size:28px;
+    font-weight:900;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    paint-order:stroke;
+    stroke:rgba(2,8,20,.78);
+    stroke-width:6px;
+    letter-spacing:.02em;
+  }
+  .tri-angle-value.top{fill:var(--gold2)}
+  .tri-sum{
+    fill:var(--gold2);
+    font-size:34px;
+    font-weight:900;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    paint-order:stroke;
+    stroke:rgba(2,8,20,.78);
+    stroke-width:6px;
+  }
+  .quad-handle{cursor:grab}
+  .quad-handle:active{cursor:grabbing}
+  .quad-angle-value{
+    fill:#ffffff;
+    font-size:28px;
+    font-weight:900;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    paint-order:stroke;
+    stroke:rgba(2,8,20,.78);
+    stroke-width:6px;
+    letter-spacing:.02em;
+  }
+  .quad-angle-value.top{fill:var(--gold2)}
+  .quad-sum{
+    fill:var(--gold2);
+    font-size:34px;
+    font-weight:900;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    paint-order:stroke;
+    stroke:rgba(2,8,20,.78);
+    stroke-width:6px;
+  }
+  .right-box{
+    stroke:var(--gold2);
+    stroke-width:5;
+    fill:none;
+    opacity:0;
+    filter:drop-shadow(0 0 7px rgba(244,197,66,.45));
+  }
+  .right-box.show{opacity:1}
+  .trans-handle{cursor:grab}
+  .trans-handle:active{cursor:grabbing}
+  .trans-angle-value{
+    fill:#ffffff;
+    font-size:24px;
+    font-weight:900;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    paint-order:stroke;
+    stroke:rgba(2,8,20,.78);
+    stroke-width:6px;
+    letter-spacing:.02em;
+  }
+  .trans-angle-value.acute{fill:var(--gold2)}
+  .trans-angle-value.obtuse{fill:#dff0ff}
+  .trans-sector-acute{fill:rgba(244,197,66,.24); stroke:#ffe38a; stroke-width:3}
+  .trans-sector-obtuse{fill:rgba(93,169,255,.20); stroke:#dff0ff; stroke-width:3}
+  @media(max-width:900px){
+    .buttons{grid-template-columns:1fr; width:min(480px,92vw)}
+    body{overflow:auto}
+    .screen{position:relative; min-height:100vh}
+    .screen.active{display:flex}
+    .stage{height:min(700px, 72vh)}
+    .angles-ui{right:18px; top:18px; min-width:210px; width:230px}
+    .opposite-stage{height:min(620px, 70vh)}
+  }
+  @media(max-width:640px){
+    .angles-ui{position:absolute; left:50%; transform:translateX(-50%); top:16px; width:min(88vw, 320px)}
+    .caption{bottom:18px; font-size:20px}
+    .measure-stack{min-width:210px; width:min(88vw, 320px)}
+    .opposite-stage{height:420px}
+  }
+
+/* PROJECTOR-FRIENDLY FULL VIEW */
+.screen{
+  padding:18px !important;
+}
+.topic{
+  gap:8px !important;
+  justify-content:center !important;
+}
+.topic h1{
+  font-size:clamp(34px,4.2vw,66px) !important;
+  line-height:.95 !important;
+  margin:0 0 4px !important;
+}
+.stage{
+  width:min(1500px,97vw) !important;
+  height:min(820px,80vh) !important;
+  border-radius:26px !important;
+}
+.opposite-stage{
+  height:min(820px,80vh) !important;
+  min-height:430px !important;
+}
+.back{
+  left:16px !important;
+  top:14px !important;
+  padding:10px 17px !important;
+  font-size:14px !important;
+}
+.main-title{
+  font-size:clamp(72px,11vw,170px) !important;
+}
+.subtitle{
+  margin-bottom:28px !important;
+}
+.buttons{
+  width:min(1260px,96vw) !important;
+  gap:14px !important;
+}
+button{
+  padding:18px 12px !important;
+}
+svg{
+  width:100% !important;
+  height:100% !important;
+}
+
+/* Keep everything visible on shorter projectors */
+@media (max-height: 760px){
+  .screen{padding:12px !important;}
+  .topic h1{font-size:clamp(30px,3.6vw,54px) !important;}
+  .stage{height:82vh !important;}
+  .back{top:10px !important; left:10px !important;}
+}
+
+
+/* TWO-COLUMN PROJECTOR LAYOUT */
+.home-only{
+  flex-direction:column !important;
+  justify-content:center !important;
+  align-items:center !important;
+  text-align:center !important;
+  padding:24px !important;
+}
+.home-only .subtitle{
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--gold2);
+  font-weight:800;
+  margin-bottom:34px !important;
+}
+.start-btn{
+  width:min(360px,80vw);
+  padding:20px 28px !important;
+  border-radius:999px !important;
+  font-size:26px !important;
+}
+
+.animation-page{
+  display:none;
+  grid-template-columns:minmax(210px, 18vw) 1fr;
+  gap:18px;
+  padding:18px !important;
+  height:100vh;
+  overflow:hidden;
+}
+.animation-page.active{
+  display:grid !important;
+}
+.topic-menu{
+  position:relative;
+  z-index:8;
+  height:100%;
+  border:1px solid rgba(244,197,66,.46);
+  border-radius:26px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.026)),
+    rgba(5,22,47,.86);
+  box-shadow:0 22px 60px rgba(0,0,0,.45);
+  padding:16px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.menu-brand{
+  text-align:center;
+  color:var(--gold2);
+  font-weight:900;
+  letter-spacing:.08em;
+  font-size:13px;
+  padding:10px 6px 12px;
+  border-bottom:1px solid rgba(244,197,66,.28);
+  margin-bottom:4px;
+}
+.topic-btn{
+  width:100%;
+  padding:15px 10px !important;
+  border-radius:18px !important;
+  font-size:clamp(14px,1.05vw,19px) !important;
+  line-height:1.1;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.topic-btn span{
+  color:var(--gold);
+  font-size:26px;
+  min-width:30px;
+  text-align:center;
+}
+.topic-btn.active{
+  background:
+    linear-gradient(180deg, rgba(244,197,66,.28), rgba(244,197,66,.10)),
+    rgba(8,33,68,.98) !important;
+  border-color:rgba(255,227,138,.98) !important;
+  box-shadow:0 0 24px rgba(244,197,66,.22), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.main-btn{
+  margin-top:auto;
+  justify-content:center;
+  text-align:center;
+  color:var(--gold2) !important;
+}
+
+.animation-workspace{
+  min-width:0;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.animation-panel{
+  display:none;
+  width:100%;
+  height:100%;
+  align-items:center;
+  justify-content:center;
+}
+.animation-panel.active{
+  display:flex;
+}
+.animation-panel .stage{
+  width:100% !important;
+  height:100% !important;
+  max-height:none !important;
+  margin:0 !important;
+  border-radius:28px !important;
+}
+.animation-panel svg{
+  width:100% !important;
+  height:100% !important;
+}
+.animation-panel .angles-ui{
+  right:22px;
+  top:22px;
+}
+.animation-panel .topic-info-panel{
+  display:none !important;
+}
+
+/* Remove old topic/back visual spacing in new layout */
+.animation-page .back,
+.animation-page h1{
+  display:none !important;
+}
+
+@media(max-width:900px){
+  .animation-page{
+    grid-template-columns:1fr;
+    grid-template-rows:auto 1fr;
+    overflow:auto;
+  }
+  .topic-menu{
+    height:auto;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-content:flex-start;
+  }
+  .topic-btn{
+    width:auto;
+    flex:1 1 150px;
+  }
+  .main-btn{
+    margin-top:0;
+  }
+  .animation-workspace{
+    min-height:70vh;
+  }
+}
+
+
+.practice-btn{
+  background:
+    linear-gradient(180deg, rgba(93,169,255,.42), rgba(93,169,255,.12)),
+    rgba(8,33,68,.98) !important;
+  border-color:rgba(130,200,255,.95) !important;
+  box-shadow:0 0 24px rgba(93,169,255,.22), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.practice-btn span{
+  color:#9fd1ff !important;
+}
+.practice-page{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.practice-card{
+  width:min(900px,90vw);
+  min-height:420px;
+  border:1px solid rgba(93,169,255,.55);
+  border-radius:34px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(93,169,255,.18), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)),
+    rgba(5,22,47,.86);
+  box-shadow:0 28px 80px rgba(0,0,0,.48);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:36px;
+}
+.practice-card h1{
+  font-size:clamp(60px,8vw,120px);
+  margin:18px 0 10px;
+  letter-spacing:.14em;
+  color:#fff;
+  text-shadow:0 0 16px rgba(93,169,255,.5);
+}
+.practice-card p{
+  font-size:clamp(20px,2vw,32px);
+  color:var(--soft);
+  margin:0;
+}
+
+
+/* PRACTICE SCREEN */
+.practice-page{
+  flex-direction:column !important;
+  align-items:stretch !important;
+  justify-content:center !important;
+  padding:18px !important;
+  overflow:hidden;
+  text-align:initial !important;
+}
+.practice-back{z-index:20;}
+.practice-stage{
+  width:100%;
+  height:100%;
+  display:grid;
+  grid-template-rows:1fr auto;
+  gap:14px;
+  padding-top:42px;
+}
+.practice-main{
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(300px, 24vw);
+  gap:16px;
+}
+.practice-figure-wrap{
+  min-width:0;
+  min-height:0;
+  position:relative;
+  border:1px solid rgba(244,197,66,.46);
+  border-radius:28px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(244,197,66,.10), transparent 30%),
+    linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.026)),
+    rgba(5,22,47,.84);
+  box-shadow:0 24px 70px rgba(0,0,0,.46);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:52px 18px 70px;
+}
+.practice-title{
+  position:absolute;
+  top:16px;
+  left:24px;
+  right:24px;
+  text-align:center;
+  color:var(--gold2);
+  font-weight:900;
+  letter-spacing:.10em;
+  font-size:clamp(18px,2vw,34px);
+}
+#practiceSvg{
+  width:100%;
+  height:100%;
+  max-height:100%;
+}
+.generate-btn{
+  position:absolute;
+  bottom:18px;
+  right:18px;
+  left:auto;
+  transform:none;
+  width:220px;
+  padding:10px 14px !important;
+  border-radius:999px !important;
+  font-size:clamp(13px,1vw,18px) !important;
+  background:
+    linear-gradient(180deg, rgba(244,197,66,.28), rgba(244,197,66,.10)),
+    rgba(8,33,68,.98) !important;
+}
+.practice-side{
+  min-height:0;
+  border:1px solid rgba(244,197,66,.42);
+  border-radius:28px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.026)),
+    rgba(5,22,47,.86);
+  box-shadow:0 24px 70px rgba(0,0,0,.42);
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  justify-content:center;
+}
+.question-box{
+  color:#fff;
+  font-weight:900;
+  font-size:clamp(18px,1.7vw,30px);
+  line-height:1.25;
+  text-align:center;
+  padding:14px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.045);
+}
+.answer-options{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.answer-choice{
+  width:100%;
+  padding:16px 14px !important;
+  border-radius:18px !important;
+  font-size:clamp(18px,1.6vw,28px) !important;
+  text-align:center !important;
+  justify-content:center;
+}
+.answer-choice.correct{
+  background:linear-gradient(180deg, rgba(35,190,105,.46), rgba(35,190,105,.20)), rgba(8,33,68,.98) !important;
+  border-color:rgba(60,235,135,.9) !important;
+}
+.answer-choice.wrong{
+  background:linear-gradient(180deg, rgba(240,80,80,.45), rgba(240,80,80,.18)), rgba(8,33,68,.98) !important;
+  border-color:rgba(255,120,120,.9) !important;
+}
+.practice-feedback{
+  min-height:42px;
+  text-align:center;
+  font-weight:900;
+  font-size:clamp(18px,1.5vw,26px);
+  color:var(--gold2);
+}
+.practice-topic-bar{
+  display:grid;
+  grid-template-columns:repeat(5, 1fr);
+  gap:12px;
+}
+.practice-topic{
+  padding:14px 8px !important;
+  border-radius:18px !important;
+  font-size:clamp(13px,1.15vw,20px) !important;
+  text-align:center !important;
+}
+.practice-topic.active{
+  background:
+    linear-gradient(180deg, rgba(93,169,255,.46), rgba(93,169,255,.16)),
+    rgba(8,33,68,.98) !important;
+  border-color:rgba(130,200,255,.95) !important;
+  box-shadow:0 0 24px rgba(93,169,255,.24), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.practice-line{stroke:#f7fbff; stroke-width:7; stroke-linecap:round;}
+.practice-gold-line{stroke:#f4c542; stroke-width:8; stroke-linecap:round;}
+.practice-shade-gold{fill:rgba(244,197,66,.25); stroke:#ffe38a; stroke-width:4;}
+.practice-shade-blue{fill:rgba(93,169,255,.22); stroke:#dff0ff; stroke-width:4;}
+.practice-value{
+  fill:#fff;
+  font-size:32px;
+  font-weight:900;
+  text-anchor:middle;
+  dominant-baseline:middle;
+  paint-order:stroke;
+  stroke:rgba(2,8,20,.8);
+  stroke-width:6px;
+}
+.practice-value.gold{fill:#ffe38a}
+.practice-value.blue{fill:#dff0ff}
+
+@media(max-width:900px){
+  .practice-page{overflow:auto;}
+  .practice-stage{height:auto; min-height:100vh;}
+  .practice-main{grid-template-columns:1fr; grid-template-rows:60vh auto;}
+  .practice-topic-bar{grid-template-columns:1fr 1fr;}
+}
+
+
+.test-btn{
+  background:
+    linear-gradient(180deg, rgba(150,215,255,.46), rgba(150,215,255,.16)),
+    rgba(8,33,68,.98) !important;
+  border-color:rgba(180,230,255,.95) !important;
+  box-shadow:0 0 24px rgba(150,215,255,.24), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.test-btn span{
+  color:#bfeaff !important;
+}
+.test-page{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.test-card{
+  width:min(900px,90vw);
+  min-height:420px;
+  border:1px solid rgba(180,230,255,.60);
+  border-radius:34px;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(150,215,255,.20), transparent 34%),
+    linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)),
+    rgba(5,22,47,.86);
+  box-shadow:0 28px 80px rgba(0,0,0,.48);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:36px;
+}
+.test-card h1{
+  font-size:clamp(60px,8vw,120px);
+  margin:18px 0 10px;
+  letter-spacing:.14em;
+  color:#fff;
+  text-shadow:0 0 16px rgba(150,215,255,.55);
+}
+.test-card p{
+  font-size:clamp(20px,2vw,32px);
+  color:var(--soft);
+  margin:0;
+}
+
+
+/* ANGLES ASSESSMENT INTRO SCREEN */
+.assessment-page{
+  background:#ffffff !important;
+  color:#082047 !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:22px !important;
+  overflow:auto;
+}
+.assessment-page::before,
+.assessment-page::after{
+  display:none !important;
+}
+.assessment-card{
+  width:min(1180px,96vw);
+  min-height:min(720px,92vh);
+  border:7px solid #2f7ed8;
+  border-radius:34px;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(244,197,66,.16), transparent 28%),
+    radial-gradient(circle at 90% 85%, rgba(47,126,216,.14), transparent 32%),
+    #ffffff;
+  box-shadow:0 26px 70px rgba(0,0,0,.18);
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.assessment-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.assessment-back{
+  width:auto !important;
+  padding:12px 20px !important;
+  border-radius:999px !important;
+  background:#ffffff !important;
+  border:2px solid #2f7ed8 !important;
+  color:#082047 !important;
+  box-shadow:none !important;
+  font-size:16px !important;
+}
+.assessment-brand{
+  color:#082047;
+  font-weight:900;
+  letter-spacing:.12em;
+  font-size:16px;
+}
+.assessment-title{
+  margin:0;
+  text-align:center;
+  color:#082047;
+  font-size:clamp(46px,6vw,86px);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  line-height:1;
+}
+.assessment-grid{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(280px, .85fr) minmax(360px, 1.15fr);
+  gap:24px;
+}
+.student-info-box,
+.instruction-box{
+  border:3px solid #f4c542;
+  border-radius:28px;
+  padding:24px;
+  background:rgba(255,255,255,.82);
+  box-shadow:0 12px 34px rgba(0,0,0,.08);
+}
+.student-info-box h2,
+.instruction-box h2{
+  margin:0 0 18px;
+  color:#2f7ed8;
+  font-size:clamp(24px,2.4vw,36px);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.student-info-box label{
+  display:block;
+  color:#082047;
+  font-weight:900;
+  margin:14px 0 7px;
+  font-size:18px;
+}
+.assessment-input{
+  width:100%;
+  border:2px solid #2f7ed8;
+  border-radius:16px;
+  padding:15px 16px;
+  font-size:20px;
+  font-weight:800;
+  color:#082047;
+  background:#ffffff;
+  outline:none;
+}
+.assessment-input:focus{
+  border-color:#f4c542;
+  box-shadow:0 0 0 4px rgba(244,197,66,.18);
+}
+.instruction-box p{
+  color:#082047;
+  font-size:clamp(19px,1.7vw,28px);
+  line-height:1.38;
+  margin:0 0 18px;
+}
+.pass-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px 22px;
+  border-radius:999px;
+  background:#eaf4ff;
+  border:2px solid #2f7ed8;
+  color:#082047;
+  font-weight:900;
+  font-size:clamp(18px,1.6vw,26px);
+}
+.start-area{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  flex-wrap:wrap;
+  border-top:2px solid rgba(47,126,216,.20);
+  padding-top:18px;
+}
+.assessment-prompt{
+  color:#082047;
+  font-weight:900;
+  font-size:clamp(18px,1.5vw,24px);
+  text-align:center;
+}
+.start-test-btn{
+  width:min(340px,90vw);
+  padding:18px 26px !important;
+  border-radius:999px !important;
+  background:
+    linear-gradient(180deg, rgba(47,126,216,.95), rgba(15,80,160,.95)) !important;
+  border:2px solid #0f50a0 !important;
+  color:#ffffff !important;
+  font-size:clamp(20px,2vw,30px) !important;
+  box-shadow:0 14px 34px rgba(47,126,216,.28) !important;
+}
+.start-test-btn:hover{
+  transform:translateY(-3px) scale(1.02) !important;
+}
+
+@media(max-width:850px){
+  .assessment-card{
+    min-height:auto;
+    padding:20px;
+  }
+  .assessment-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+
+/* ANGLES ASSESSMENT MULTIPLE CHOICE TEST */
+.assessment-test-area{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.assessment-test-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  border:3px solid #2f7ed8;
+  border-radius:24px;
+  padding:16px 20px;
+  background:#f7fbff;
+}
+.test-small-label{
+  color:#2f7ed8;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-size:15px;
+}
+.assessment-student-line{
+  color:#082047;
+  font-weight:900;
+  font-size:clamp(18px,1.7vw,26px);
+  margin-top:4px;
+}
+.test-score-note{
+  color:#082047;
+  font-weight:900;
+  font-size:clamp(16px,1.4vw,22px);
+  text-align:right;
+}
+.assessment-questions{
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+  padding:8px 4px 18px;
+}
+.assessment-question-card{
+  border:4px solid #f4c542;
+  border-radius:30px;
+  padding:24px;
+  background:#ffffff;
+  box-shadow:0 18px 44px rgba(0,0,0,.10);
+}
+.assessment-question-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:18px;
+}
+.question-number{
+  color:#082047;
+  font-size:clamp(24px,2vw,34px);
+  font-weight:900;
+}
+.question-topic{
+  padding:8px 14px;
+  border-radius:999px;
+  color:#082047;
+  background:#eaf4ff;
+  border:2px solid #2f7ed8;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  font-size:14px;
+}
+.assessment-question-body{
+  display:grid;
+  grid-template-columns:minmax(360px,1.15fr) minmax(260px,.85fr);
+  gap:24px;
+  align-items:center;
+}
+.assessment-question-text{
+  color:#082047;
+  font-size:clamp(20px,1.9vw,32px);
+  font-weight:900;
+  line-height:1.25;
+  margin-bottom:16px;
+}
+.assessment-figure{
+  border:2px solid rgba(47,126,216,.26);
+  border-radius:24px;
+  background:#f8fbff;
+  padding:8px;
+}
+.assessment-figure svg{
+  width:100%;
+  height:auto;
+  display:block;
+}
+.assessment-options{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.assessment-option{
+  width:100%;
+  border:3px solid #2f7ed8;
+  background:#ffffff;
+  color:#082047;
+  border-radius:20px;
+  padding:16px 18px;
+  font-size:clamp(20px,1.7vw,30px);
+  font-weight:900;
+  cursor:pointer;
+  text-align:center;
+  transition:.18s ease;
+}
+.assessment-option:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 24px rgba(47,126,216,.16);
+}
+.assessment-option.selected{
+  background:#eaf4ff;
+  border-color:#f4c542;
+  box-shadow:0 0 0 4px rgba(244,197,66,.18);
+}
+.assessment-option.correct{
+  background:#daf7e6;
+  border-color:#20a85a;
+}
+.assessment-option.wrong{
+  background:#ffe1e1;
+  border-color:#d64646;
+}
+.assessment-submit-area{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:18px;
+  border-top:2px solid rgba(47,126,216,.20);
+  padding:22px 0 4px;
+}
+.submit-assessment-btn{
+  width:min(360px,92vw);
+}
+.assessment-result-area{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.result-card{
+  width:min(900px,92vw);
+  border:5px solid #2f7ed8;
+  border-radius:34px;
+  padding:34px;
+  text-align:center;
+  background:#ffffff;
+  box-shadow:0 18px 50px rgba(0,0,0,.12);
+}
+.result-card.pass{
+  border-color:#20a85a;
+}
+.result-card.fail{
+  border-color:#d64646;
+}
+.result-card h2{
+  margin:0 0 12px;
+  color:#082047;
+  font-size:clamp(42px,5vw,76px);
+  text-transform:uppercase;
+}
+.result-score{
+  color:#2f7ed8;
+  font-size:clamp(36px,4vw,64px);
+  font-weight:900;
+  margin:12px 0;
+}
+.result-card p{
+  color:#082047;
+  font-size:clamp(20px,2vw,30px);
+  font-weight:800;
+  line-height:1.35;
+}
+.restart-test-btn{
+  width:min(360px,90vw);
+  padding:18px 26px !important;
+  border-radius:999px !important;
+  background:
+    linear-gradient(180deg, rgba(47,126,216,.95), rgba(15,80,160,.95)) !important;
+  border:2px solid #0f50a0 !important;
+  color:#ffffff !important;
+  font-size:clamp(20px,2vw,30px) !important;
+  box-shadow:0 14px 34px rgba(47,126,216,.28) !important;
+}
+.assess-line{stroke:#082047; stroke-width:7; stroke-linecap:round;}
+.assess-gold-line{stroke:#f4c542; stroke-width:8; stroke-linecap:round;}
+.assess-shade-gold{fill:rgba(244,197,66,.28); stroke:#d9a900; stroke-width:3;}
+.assess-shade-blue{fill:rgba(47,126,216,.20); stroke:#2f7ed8; stroke-width:3;}
+.assess-text{
+  fill:#082047;
+  font-size:30px;
+  font-weight:900;
+  text-anchor:middle;
+  dominant-baseline:middle;
+  paint-order:stroke;
+  stroke:#ffffff;
+  stroke-width:6px;
+}
+.assess-text.gold{fill:#a87900;}
+.assess-text.blue{fill:#1f65b5;}
+
+@media(max-width:900px){
+  .assessment-question-body{
+    grid-template-columns:1fr;
+  }
+  .assessment-test-header{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .test-score-note{
+    text-align:left;
+  }
+}
+
+</style>
+</head>
+<body>
+  
+  <section id="home" class="screen active home-only">
+    <div class="brand">Δ DELTA MATEMÁTICA</div>
+    <h1 class="main-title">ANGLES</h1>
+    <p class="subtitle">INTERACTIVE GEOMETRY ANIMATIONS</p>
+    <button class="start-btn" onclick="showMainAnimationPage()">START</button>
+  </section>
+
+  <section id="animationPage" class="screen animation-page">
+    <aside class="topic-menu">
+      <div class="menu-brand">Δ DELTA MATEMÁTICA</div>
+      <button class="topic-btn active" onclick="showTopic('angles', this)"><span>∠</span>Angles</button>
+      <button class="topic-btn" onclick="showTopic('opposite', this)"><span>✕</span>Opposite Angles</button>
+      <button class="topic-btn" onclick="showTopic('triangle', this)"><span>△</span>Triangle</button>
+      <button class="topic-btn" onclick="showTopic('quadrilateral', this)"><span>▱</span>Quadrilateral</button>
+      <button class="topic-btn" onclick="showTopic('transversal', this)"><span>∥</span>Transversal</button>
+      <button class="topic-btn practice-btn" onclick="showPractice()"><span>✓</span>Practice</button>
+      <button class="topic-btn test-btn" onclick="showTest()"><span>★</span>Test</button>
+      <button class="topic-btn main-btn" onclick="showHome()">MAIN PAGE</button>
+    </aside>
+
+    <main class="animation-workspace">
+      
+
+  <div id="panel-angles" class="animation-panel active">
+    <div class="stage">
+      <svg id="anglesSvg" viewBox="0 0 1000 560" aria-label="Interactive angle demo">
+        <defs>
+          <marker id="arrowWhite" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f7fbff"></path>
+          </marker>
+          <marker id="arrowGold" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f4c542"></path>
+          </marker>
+        </defs>
+
+        <g opacity=".18">
+          <circle cx="500" cy="300" r="210" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2" stroke-dasharray="6 10"></circle>
+          <circle cx="500" cy="300" r="145" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2" stroke-dasharray="6 10"></circle>
+        </g>
+
+        <path id="angleSector" class="fill-orange" d=""></path>
+        <path id="angleArc" class="thin" d=""></path>
+
+        <line id="fixedRay" class="line" x1="500" y1="300" x2="855" y2="300" marker-end="url(#arrowWhite)"></line>
+        <line id="movingRay" class="orange drag-handle" x1="500" y1="300" x2="747.49" y2="52.51" marker-end="url(#arrowGold)"></line>
+        <circle cx="500" cy="300" r="12" fill="#f4c542"></circle>
+        <circle id="handle" class="drag-handle" cx="747.49" cy="52.51" r="16" fill="#ffe38a" stroke="#ffffff" stroke-width="4"></circle>
+        <text id="angleDragLabel" class="grab-label" x="747.49" y="28">Drag</text>
+
+        <path id="rightMark" class="right-mark" d="M 580 300 L 580 220 L 500 220"></path>
+
+        <text id="angleFigureValue" class="goldtxt" x="615" y="210">45°</text>
+        <text id="angleFigureType" class="grab-label" x="615" y="245">Acute Angle</text>
+        
+      </svg>
+    </div>
+  </div>
+      
+
+  <div id="panel-opposite" class="animation-panel">
+    <div class="stage opposite-stage">
+      <svg id="oppositeSvg" viewBox="0 0 1000 560" aria-label="Interactive opposite angles">
+        <defs>
+          <marker id="oppArrowWhite" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f7fbff"></path>
+          </marker>
+          <marker id="oppArrowGold" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f4c542"></path>
+          </marker>
+        </defs>
+
+        <g opacity=".18">
+          <circle cx="500" cy="280" r="130" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2" stroke-dasharray="6 10"></circle>
+          <circle cx="500" cy="280" r="90" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2" stroke-dasharray="6 10"></circle>
+        </g>
+
+        <path id="oppSector1" d="" fill="rgba(244,197,66,.28)" stroke="#ffe38a" stroke-width="4"></path>
+        <path id="oppSector2" d="" fill="rgba(93,169,255,.24)" stroke="#cfe7ff" stroke-width="4"></path>
+        <path id="oppSector3" d="" fill="rgba(244,197,66,.28)" stroke="#ffe38a" stroke-width="4"></path>
+        <path id="oppSector4" d="" fill="rgba(93,169,255,.24)" stroke="#cfe7ff" stroke-width="4"></path>
+
+        <line id="oppFixedLine" class="line" x1="160" y1="280" x2="840" y2="280" marker-start="url(#oppArrowWhite)" marker-end="url(#oppArrowWhite)"></line>
+        <line id="oppRotLine" class="orange opp-handle" x1="260" y1="180" x2="740" y2="380" marker-start="url(#oppArrowGold)" marker-end="url(#oppArrowGold)"></line>
+        <circle cx="500" cy="280" r="11" fill="#f4c542"></circle>
+        <circle id="oppHandle1" class="opp-handle" cx="260" cy="180" r="14" fill="#ffe38a" stroke="#ffffff" stroke-width="4"></circle>
+        <circle id="oppHandle2" class="opp-handle" cx="740" cy="380" r="14" fill="#ffe38a" stroke="#ffffff" stroke-width="4"></circle>
+
+        <text id="oppLabel1" class="opp-figure-value gold" x="560" y="245">45°</text>
+        <text id="oppLabel2" class="opp-figure-value blue" x="440" y="225">135°</text>
+        <text id="oppLabel3" class="opp-figure-value gold" x="440" y="315">45°</text>
+        <text id="oppLabel4" class="opp-figure-value blue" x="560" y="335">135°</text>
+      </svg>
+    </div>
+  </div>
+      
+
+  <div id="panel-triangle" class="animation-panel">
+    <div class="stage">
+      <svg id="triangleSvg" viewBox="0 0 1000 560" aria-label="Interactive triangle angles">
+        <g opacity=".18">
+          <circle cx="500" cy="290" r="170" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2" stroke-dasharray="6 10"></circle>
+        </g>
+
+        <polygon id="triangleShape" points="260,420 760,420 500,150" fill="rgba(244,197,66,.10)" stroke="#f7fbff" stroke-width="7" stroke-linejoin="round"></polygon>
+
+        <path id="triSectorA" d="" style="display:none"></path>
+        <path id="triSectorB" d="" style="display:none"></path>
+        <path id="triSectorC" d="" style="display:none"></path>
+
+        <circle cx="260" cy="420" r="10" fill="#f4c542"></circle>
+        <circle cx="760" cy="420" r="10" fill="#f4c542"></circle>
+        <circle id="triTopVertex" class="tri-handle" cx="500" cy="150" r="12" fill="#f4c542"></circle>
+        <circle id="triTopHandle" class="tri-handle" cx="500" cy="150" r="18" fill="#ffe38a" stroke="#ffffff" stroke-width="4"></circle>
+
+        <text class="grab-label" x="500" y="118">Drag</text>
+
+        <path id="triRightA" class="right-box" d=""></path>
+        <path id="triRightB" class="right-box" d=""></path>
+        <path id="triRightC" class="right-box" d=""></path>
+
+        <text id="triLabelA" class="tri-angle-value" x="320" y="360">46°</text>
+        <text id="triLabelB" class="tri-angle-value" x="700" y="360">46°</text>
+        <text id="triLabelC" class="tri-angle-value top" x="500" y="220">88°</text>
+        <text id="triSumLabel" class="tri-sum" x="500" y="470">Sum = 180°</text>
+      </svg>
+    </div>
+  </div>
+      
+
+  <div id="panel-quadrilateral" class="animation-panel">
+    <div class="stage">
+      <svg id="quadrilateralSvg" viewBox="0 0 1000 560" aria-label="Interactive quadrilateral angles">
+        <g opacity=".18">
+          <circle cx="520" cy="285" r="185" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2" stroke-dasharray="6 10"></circle>
+        </g>
+
+        <polygon id="quadShape" points="240,390 330,150 760,165 815,420" fill="rgba(244,197,66,.10)" stroke="#f7fbff" stroke-width="7" stroke-linejoin="round"></polygon>
+
+        <circle cx="240" cy="390" r="10" fill="#f4c542"></circle>
+        <circle cx="330" cy="150" r="10" fill="#f4c542"></circle>
+        <circle id="quadDragVertex" class="quad-handle" cx="760" cy="165" r="12" fill="#f4c542"></circle>
+        <circle id="quadDragHandle" class="quad-handle" cx="760" cy="165" r="18" fill="#ffe38a" stroke="#ffffff" stroke-width="4"></circle>
+        <circle cx="815" cy="420" r="10" fill="#f4c542"></circle>
+
+        <text class="grab-label" id="quadGrabLabel" x="760" y="132">Drag</text>
+
+        <path id="quadRightA" class="right-box" d=""></path>
+        <path id="quadRightB" class="right-box" d=""></path>
+        <path id="quadRightC" class="right-box" d=""></path>
+        <path id="quadRightD" class="right-box" d=""></path>
+
+        <text id="quadLabelA" class="quad-angle-value" x="300" y="330">107°</text>
+        <text id="quadLabelB" class="quad-angle-value top" x="390" y="205">103°</text>
+        <text id="quadLabelC" class="quad-angle-value top" x="690" y="225">109°</text>
+        <text id="quadLabelD" class="quad-angle-value" x="720" y="360">41°</text>
+        <text id="quadSumLabel" class="quad-sum" x="520" y="485">Sum = 360°</text>
+      </svg>
+    </div>
+  </div>
+      
+
+  <div id="panel-transversal" class="animation-panel">
+    <div class="stage">
+      <svg id="transversalSvg" viewBox="0 0 1000 560" aria-label="Interactive transversal angles">
+        <defs>
+          <marker id="transArrowWhite" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f7fbff"></path>
+          </marker>
+          <marker id="transArrowGold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f4c542"></path>
+          </marker>
+        </defs>
+        <g opacity=".18">
+          <circle cx="500" cy="280" r="190" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2" stroke-dasharray="6 10"></circle>
+        </g>
+
+        <path id="transSector1" class="trans-sector-acute" d=""></path>
+        <path id="transSector2" class="trans-sector-obtuse" d=""></path>
+        <path id="transSector3" class="trans-sector-acute" d=""></path>
+        <path id="transSector4" class="trans-sector-obtuse" d=""></path>
+        <path id="transSector5" class="trans-sector-acute" d=""></path>
+        <path id="transSector6" class="trans-sector-obtuse" d=""></path>
+        <path id="transSector7" class="trans-sector-acute" d=""></path>
+        <path id="transSector8" class="trans-sector-obtuse" d=""></path>
+
+        <line class="line parallelGlow" x1="130" y1="170" x2="870" y2="170" marker-start="url(#transArrowWhite)" marker-end="url(#transArrowWhite)" marker-start="url(#transArrowWhite)" marker-end="url(#transArrowWhite)"></line>
+        <line class="line parallelGlow" x1="130" y1="390" x2="870" y2="390" marker-start="url(#transArrowWhite)" marker-end="url(#transArrowWhite)" marker-start="url(#transArrowWhite)" marker-end="url(#transArrowWhite)"></line>
+        <line id="transLine" class="orange trans-handle" x1="350" y1="70" x2="650" y2="490" marker-start="url(#transArrowGold)" marker-end="url(#transArrowGold)" marker-start="url(#transArrowGold)" marker-end="url(#transArrowGold)"></line>
+
+        <circle id="transTopPoint" cx="420" cy="170" r="10" fill="#f4c542"></circle>
+        <circle id="transBottomPoint" cx="580" cy="390" r="10" fill="#f4c542"></circle>
+        <circle id="transHandle" class="trans-handle" cx="420" cy="70" r="18" fill="#ffe38a" stroke="#ffffff" stroke-width="4"></circle>
+        <text id="transGrabLabel" class="grab-label" x="420" y="42">Drag</text>
+
+        <text id="transVal1" class="trans-angle-value acute" x="0" y="0">60°</text>
+        <text id="transVal2" class="trans-angle-value obtuse" x="0" y="0">120°</text>
+        <text id="transVal3" class="trans-angle-value acute" x="0" y="0">60°</text>
+        <text id="transVal4" class="trans-angle-value obtuse" x="0" y="0">120°</text>
+        <text id="transVal5" class="trans-angle-value acute" x="0" y="0">60°</text>
+        <text id="transVal6" class="trans-angle-value obtuse" x="0" y="0">120°</text>
+        <text id="transVal7" class="trans-angle-value acute" x="0" y="0">60°</text>
+        <text id="transVal8" class="trans-angle-value obtuse" x="0" y="0">120°</text>
+      </svg>
+    </div>
+  </div>
+    </main>
+  </section>
+
+
+  <section id="practicePage" class="screen practice-page">
+    <button class="back practice-back" onclick="showMainAnimationPage()">← ANIMATIONS</button>
+
+    <div class="practice-stage">
+      <div class="practice-main">
+        <div class="practice-figure-wrap">
+          <div class="practice-title" id="practiceTitle">ANGLES PRACTICE</div>
+          <svg id="practiceSvg" viewBox="0 0 800 480" aria-label="Practice figure"></svg>
+          <button class="generate-btn" onclick="generatePracticeQuestion()">GENERATE QUESTION</button>
+        </div>
+
+        <div class="practice-side">
+          <div class="question-box" id="practiceQuestion">Choose a topic below, then answer the question.</div>
+          <div class="answer-options" id="practiceOptions"></div>
+          <div class="practice-feedback" id="practiceFeedback"></div>
+        </div>
+      </div>
+
+      <div class="practice-topic-bar">
+        <button class="practice-topic active" onclick="setPracticeTopic('angles', this)">Angles</button>
+        <button class="practice-topic" onclick="setPracticeTopic('opposite', this)">Opposite Angles</button>
+        <button class="practice-topic" onclick="setPracticeTopic('triangle', this)">Triangle</button>
+        <button class="practice-topic" onclick="setPracticeTopic('quadrilateral', this)">Quadrilateral</button>
+        <button class="practice-topic" onclick="setPracticeTopic('transversal', this)">Transversal</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="testPage" class="screen test-page assessment-page">
+    <div class="assessment-card">
+      <div class="assessment-top">
+        <button class="assessment-back" onclick="showMainAnimationPage()">← BACK</button>
+        <div class="assessment-brand">Δ DELTA MATEMÁTICA</div>
+      </div>
+
+      <h1 class="assessment-title">Angles Assessment</h1>
+
+      <div id="assessmentIntro">
+        <div class="assessment-grid">
+          <div class="student-info-box">
+            <h2>Student Information</h2>
+
+            <label for="testClass">Class</label>
+            <select id="testClass" class="assessment-input">
+              <option value="">Select class</option>
+              <option value="6A">Class 6A</option>
+              <option value="6B">Class 6B</option>
+              <option value="6C">Class 6C</option>
+            </select>
+
+            <label for="testLastName">Last Name</label>
+            <input id="testLastName" class="assessment-input" type="text" placeholder="Enter last name" autocomplete="off">
+
+            <label for="testFirstName">First Name</label>
+            <input id="testFirstName" class="assessment-input" type="text" placeholder="Enter first name" autocomplete="off">
+          </div>
+
+          <div class="instruction-box">
+            <h2>Test Instructions</h2>
+            <p>
+              This test is designed to measure how much you have learned about angles.
+              Read each question carefully and choose the best answer.
+            </p>
+            <p>
+              You pass this assessment when your score is <strong>90% or higher</strong>.
+              If your score is below 90%, you will be directed to start again with a new randomized set of questions.
+              You only pass once you get <strong>90% and above</strong>.
+            </p>
+            <div class="pass-badge">Passing Score: 90%</div>
+          </div>
+        </div>
+
+        <div class="start-area">
+          <div id="assessmentPrompt" class="assessment-prompt">Complete your information, then press START TEST.</div>
+          <button class="start-test-btn" onclick="startAssessmentPrompt()">START TEST</button>
+        </div>
+      </div>
+
+      <div id="assessmentTest" class="assessment-test-area" style="display:none;">
+        <div class="assessment-test-header">
+          <div>
+            <div class="test-small-label">Multiple Choice Test</div>
+            <div id="assessmentStudentLine" class="assessment-student-line"></div>
+          </div>
+          <div class="test-score-note">30 questions · Passing score: 90%</div>
+        </div>
+
+        <div id="assessmentQuestions" class="assessment-questions"></div>
+
+        <div class="assessment-submit-area">
+          <div id="assessmentSubmitPrompt" class="assessment-prompt">Answer all questions before submitting.</div>
+          <button class="start-test-btn submit-assessment-btn" onclick="submitAnglesAssessment()">SUBMIT TEST</button>
+        </div>
+      </div>
+
+      <div id="assessmentResult" class="assessment-result-area" style="display:none;"></div>
+    </div>
+  </section>
+
+
+<script>
+function showHome(){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('home').classList.add('active');
+}
+
+function showMainAnimationPage(){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('animationPage').classList.add('active');
+  const firstButton = document.querySelector('.topic-btn');
+  showTopic('angles', firstButton);
+}
+
+function showTopic(id, btn){
+  document.querySelectorAll('.animation-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if(panel) panel.classList.add('active');
+
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+function showPractice(){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('practicePage').classList.add('active');
+}
+
+function showTest(){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('testPage').classList.add('active');
+}
+
+
+let anglesAssessmentQuestions = [];
+let anglesAssessmentStudent = {};
+
+function startAssessmentPrompt(){
+  const classValue = document.getElementById('testClass').value.trim();
+  const lastName = document.getElementById('testLastName').value.trim();
+  const firstName = document.getElementById('testFirstName').value.trim();
+  const prompt = document.getElementById('assessmentPrompt');
+
+  if(!classValue || !lastName || !firstName){
+    prompt.textContent = 'Please select your class and enter your first and last name before starting.';
+    prompt.style.color = '#c83232';
+    return;
+  }
+
+  anglesAssessmentStudent = {classValue, lastName, firstName};
+  buildAnglesAssessment();
+}
+
+function tRand(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function tShuffle(arr){
+  const copy = [...arr];
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function tPolar(cx, cy, r, deg){
+  const rad = deg * Math.PI / 180;
+  return {x:cx + r*Math.cos(rad), y:cy + r*Math.sin(rad)};
+}
+
+function tSector(cx, cy, r, start, end, cls='assess-shade-gold'){
+  let delta = (end - start + 360) % 360;
+  const large = delta > 180 ? 1 : 0;
+  const p1 = tPolar(cx, cy, r, start);
+  const p2 = tPolar(cx, cy, r, end);
+  return `<path class="${cls}" d="M ${cx} ${cy} L ${p1.x} ${p1.y} A ${r} ${r} 0 ${large} 1 ${p2.x} ${p2.y} Z"></path>`;
+}
+
+function tText(x, y, text, cls=''){
+  return `<text class="assess-text ${cls}" x="${x}" y="${y}">${text}</text>`;
+}
+
+function tNumOptions(correct, min=5, max=180){
+  const set = new Set([correct]);
+  while(set.size < 4){
+    const d = [10,12,15,18,20,25,30,35,40][tRand(0,8)];
+    const val = Math.max(min, Math.min(max, correct + (Math.random() < .5 ? -d : d)));
+    if(val !== correct) set.add(val);
+  }
+  return tShuffle([...set]).map(v => ({label:v + '°', value:v}));
+}
+
+function tDistance(p, q){
+  return Math.hypot(p.x-q.x, p.y-q.y);
+}
+
+function tUnit(v){
+  const len = Math.hypot(v.x, v.y) || 1;
+  return {x:v.x/len, y:v.y/len};
+}
+
+function tAngleAt(prev, p, next){
+  const u1 = tUnit({x:prev.x-p.x, y:prev.y-p.y});
+  const u2 = tUnit({x:next.x-p.x, y:next.y-p.y});
+  const dot = Math.max(-1, Math.min(1, u1.x*u2.x + u1.y*u2.y));
+  return Math.acos(dot) * 180 / Math.PI;
+}
+
+function tCentroid(points){
+  const sum = points.reduce((a,p)=>({x:a.x+p.x, y:a.y+p.y}), {x:0,y:0});
+  return {x:sum.x/points.length, y:sum.y/points.length};
+}
+
+function tLabelPoint(vertex, prev, next, center, radius){
+  const u1 = tUnit({x:prev.x-vertex.x, y:prev.y-vertex.y});
+  const u2 = tUnit({x:next.x-vertex.x, y:next.y-vertex.y});
+  let bis = {x:u1.x+u2.x, y:u1.y+u2.y};
+  if(Math.hypot(bis.x,bis.y) < .001) bis = {x:center.x-vertex.x, y:center.y-vertex.y};
+  bis = tUnit(bis);
+  const toCenter = tUnit({x:center.x-vertex.x, y:center.y-vertex.y});
+  if(bis.x*toCenter.x + bis.y*toCenter.y < 0) bis = {x:-bis.x, y:-bis.y};
+  return {x:vertex.x + bis.x*radius, y:vertex.y + bis.y*radius};
+}
+
+function tArrowDefs(){
+  return `<defs>
+    <marker id="aw" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#082047"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f4c542"/></marker>
+  </defs>`;
+}
+
+function makeAngleQuestion(){
+  const kind = tRand(1,4);
+
+  if(kind === 1 || kind === 2){
+    const total = 90;
+    const count = kind === 1 ? 2 : 3;
+    let parts;
+    if(count === 2){
+      const a = tRand(25,65);
+      parts = [a, total-a];
+    }else{
+      const a = tRand(18,38);
+      const b = tRand(18,42);
+      const c = total-a-b;
+      if(c < 15) return makeAngleQuestion();
+      parts = [a,b,c];
+    }
+    const missing = tRand(0, parts.length-1);
+    const boundaries = [0];
+    parts.forEach(v => boundaries.push(boundaries[boundaries.length-1]-v));
+    const cx=235, cy=320, R=210;
+    const rays = boundaries.slice(1,-1).map(d=>{
+      const p=tPolar(cx,cy,R,d);
+      return `<line class="assess-gold-line" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" marker-end="url(#ag)"></line>`;
+    }).join('');
+    const labels = parts.map((v,i)=>{
+      const mid=(boundaries[i]+boundaries[i+1])/2;
+      const p=tPolar(cx,cy,125,mid);
+      return tText(p.x,p.y,i===missing?'x':v+'°',i===missing?'gold':'');
+    }).join('');
+    const shades = parts.map((v,i)=>tSector(cx,cy,88,boundaries[i],boundaries[i+1],i===missing?'assess-shade-gold':'assess-shade-blue')).join('');
+    const svg = `<svg viewBox="0 0 520 390">${tArrowDefs()}${shades}
+      <line class="assess-line" x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" marker-end="url(#aw)"></line>
+      <line class="assess-line" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R}" marker-end="url(#aw)"></line>
+      ${rays}
+      <path d="M ${cx+42} ${cy} L ${cx+42} ${cy-42} L ${cx} ${cy-42}" fill="none" stroke="#d9a900" stroke-width="5"></path>
+      <circle cx="${cx}" cy="${cy}" r="9" fill="#f4c542"></circle>
+      ${labels}
+      ${tText(385,340,'Total = 90°','gold')}
+    </svg>`;
+    return {topic:'Angles', prompt:'Find the value of x.', svg, correct:parts[missing], choices:tNumOptions(parts[missing],5,90)};
+  }
+
+  if(kind === 3){
+    const count = Math.random()<.5 ? 2 : 3;
+    let parts;
+    if(count === 2){
+      const a = tRand(45,135);
+      parts=[a,180-a];
+    }else{
+      const a=tRand(35,75), b=tRand(40,85), c=180-a-b;
+      if(c<25) return makeAngleQuestion();
+      parts=[a,b,c];
+    }
+    const missing=tRand(0,parts.length-1);
+    const boundaries=[180];
+    parts.forEach(v=>boundaries.push(boundaries[boundaries.length-1]+v));
+    const cx=260, cy=280, R=230;
+    const rays=boundaries.slice(1,-1).map(d=>{
+      const p=tPolar(cx,cy,R,d);
+      return `<line class="assess-gold-line" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" marker-end="url(#ag)"></line>`;
+    }).join('');
+    const labels=parts.map((v,i)=>{
+      const mid=boundaries[i]+(boundaries[i+1]-boundaries[i])/2;
+      const p=tPolar(cx,cy,118,mid);
+      return tText(p.x,p.y,i===missing?'x':v+'°',i===missing?'gold':'');
+    }).join('');
+    const shades=parts.map((v,i)=>tSector(cx,cy,90,boundaries[i],boundaries[i+1],i===missing?'assess-shade-gold':'assess-shade-blue')).join('');
+    const svg=`<svg viewBox="0 0 520 390">${tArrowDefs()}${shades}
+      <line class="assess-line" x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" marker-start="url(#aw)" marker-end="url(#aw)"></line>
+      ${rays}<circle cx="${cx}" cy="${cy}" r="9" fill="#f4c542"></circle>
+      ${labels}${tText(270,350,'Total = 180°','gold')}
+    </svg>`;
+    return {topic:'Angles', prompt:'Find the value of x.', svg, correct:parts[missing], choices:tNumOptions(parts[missing],10,180)};
+  }
+
+  const angleTypes = [
+    {name:'Acute angle', angle:tRand(25,75)},
+    {name:'Right angle', angle:90},
+    {name:'Obtuse angle', angle:tRand(105,155)}
+  ];
+  const chosen = angleTypes[tRand(0,2)];
+  const cx=215, cy=285, R=215;
+  const end=tPolar(cx,cy,R,-chosen.angle);
+  const svg=`<svg viewBox="0 0 520 390">${tArrowDefs()}
+    ${tSector(cx,cy,88,0,-chosen.angle,'assess-shade-gold')}
+    <line class="assess-line" x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" marker-end="url(#aw)"></line>
+    <line class="assess-gold-line" x1="${cx}" y1="${cy}" x2="${end.x}" y2="${end.y}" marker-end="url(#ag)"></line>
+    ${chosen.angle===90?`<path d="M ${cx+42} ${cy} L ${cx+42} ${cy-42} L ${cx} ${cy-42}" fill="none" stroke="#d9a900" stroke-width="5"></path>`:''}
+    <circle cx="${cx}" cy="${cy}" r="9" fill="#f4c542"></circle>
+    ${tText(385,335,'What type?','gold')}
+  </svg>`;
+  return {topic:'Angles', prompt:'What type of angle is shown?', svg, correct:chosen.name, choices:tShuffle(['Acute angle','Right angle','Obtuse angle','Straight angle']).map(v=>({label:v,value:v}))};
+}
+
+function makeOppositeQuestion(){
+  const theta=tRand(30,80);
+  const values=[theta,180-theta,theta,180-theta];
+  const sectors=[
+    {s:0,e:theta,cls:'assess-shade-gold'},
+    {s:theta,e:180,cls:'assess-shade-blue'},
+    {s:180,e:180+theta,cls:'assess-shade-gold'},
+    {s:180+theta,e:360,cls:'assess-shade-blue'}
+  ];
+  let given=tRand(0,3), missing=tRand(0,3);
+  while(missing===given) missing=tRand(0,3);
+  const cx=260, cy=200, L=225;
+  const p1=tPolar(cx,cy,L,180+theta), p2=tPolar(cx,cy,L,theta);
+  const drawSectors=sectors.map((sec,i)=> i===given||i===missing ? tSector(cx,cy,78,sec.s,sec.e,sec.cls) : '').join('');
+  const labels=sectors.map((sec,i)=>{
+    if(i!==given && i!==missing) return '';
+    const mid=sec.s+((sec.e-sec.s+360)%360)/2;
+    const p=tPolar(cx,cy,112,mid);
+    return tText(p.x,p.y,i===missing?'x':values[i]+'°',i===missing?'gold':(values[i]===theta?'gold':'blue'));
+  }).join('');
+  const svg=`<svg viewBox="0 0 520 390">${tArrowDefs()}${drawSectors}
+    <line class="assess-line" x1="55" y1="${cy}" x2="465" y2="${cy}" marker-start="url(#aw)" marker-end="url(#aw)"></line>
+    <line class="assess-gold-line" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" marker-start="url(#ag)" marker-end="url(#ag)"></line>
+    <circle cx="${cx}" cy="${cy}" r="8" fill="#f4c542"></circle>${labels}
+  </svg>`;
+  return {topic:'Opposite Angles', prompt:'One angle is given. Find the value of x.', svg, correct:values[missing], choices:tNumOptions(values[missing],10,180)};
+}
+
+function makeTriangleQuestion(){
+  const A={x:tRand(90,150),y:tRand(290,340)};
+  const B={x:tRand(380,460),y:tRand(290,340)};
+  const C={x:tRand(210,340),y:tRand(65,130)};
+  const pts=[A,B,C], ctr=tCentroid(pts);
+  const vals=[Math.round(tAngleAt(C,A,B)), Math.round(tAngleAt(A,B,C))];
+  vals.push(180-vals[0]-vals[1]);
+  if(vals.some(v=>v<20 || v>140)) return makeTriangleQuestion();
+  const missing=tRand(0,2);
+  const labels=[
+    tLabelPoint(A,C,B,ctr,62),
+    tLabelPoint(B,A,C,ctr,62),
+    tLabelPoint(C,B,A,ctr,56)
+  ];
+  const txt=labels.map((p,i)=>tText(p.x,p.y,i===missing?'x':vals[i]+'°',i===missing?'gold':'')).join('');
+  const svg=`<svg viewBox="0 0 520 390">
+    <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(244,197,66,.10)" stroke="#082047" stroke-width="7" stroke-linejoin="round"></polygon>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="8" fill="#f4c542"></circle>`).join('')}
+    ${txt}
+  </svg>`;
+  return {topic:'Triangle', prompt:'Find the missing interior angle x.', svg, correct:vals[missing], choices:tNumOptions(vals[missing],10,170)};
+}
+
+function makeQuadrilateralQuestion(){
+  const A={x:tRand(70,125),y:tRand(280,340)};
+  const B={x:tRand(140,220),y:tRand(70,130)};
+  const C={x:tRand(350,450),y:tRand(75,145)};
+  const D={x:tRand(390,480),y:tRand(280,340)};
+  const pts=[A,B,C,D], ctr=tCentroid(pts);
+  const vals=[Math.round(tAngleAt(D,A,B)), Math.round(tAngleAt(A,B,C)), Math.round(tAngleAt(B,C,D))];
+  vals.push(360-vals[0]-vals[1]-vals[2]);
+  if(vals.some(v=>v<45 || v>155)) return makeQuadrilateralQuestion();
+  const missing=tRand(0,3);
+  const labels=[
+    tLabelPoint(A,D,B,ctr,62),
+    tLabelPoint(B,A,C,ctr,66),
+    tLabelPoint(C,B,D,ctr,62),
+    tLabelPoint(D,C,A,ctr,66)
+  ];
+  const txt=labels.map((p,i)=>tText(p.x,p.y,i===missing?'x':vals[i]+'°',i===missing?'gold':'')).join('');
+  const svg=`<svg viewBox="0 0 520 390">
+    <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}" fill="rgba(244,197,66,.10)" stroke="#082047" stroke-width="7" stroke-linejoin="round"></polygon>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="8" fill="#f4c542"></circle>`).join('')}
+    ${txt}
+  </svg>`;
+  return {topic:'Quadrilateral', prompt:'Find the missing interior angle x.', svg, correct:vals[missing], choices:tNumOptions(vals[missing],20,180)};
+}
+
+function makeTransversalQuestion(){
+  const theta=tRand(35,75);
+  const values=[theta,180-theta,theta,180-theta,theta,180-theta,theta,180-theta];
+  let given=tRand(0,7), missing=tRand(0,7);
+  while(missing===given) missing=tRand(0,7);
+  const yTop=145, yBot=285, cx=260, cy=215;
+  const rad=theta*Math.PI/180, cos=Math.cos(rad), sin=Math.sin(rad);
+  const xTop=cx+((yTop-cy)/sin)*cos, xBot=cx+((yBot-cy)/sin)*cos;
+  const L=240, x1=cx-L*cos, y1=cy-L*sin, x2=cx+L*cos, y2=cy+L*sin;
+  const sectors=[
+    {cx:xTop,cy:yTop,s:0,e:theta,val:theta,cls:'assess-shade-gold'},
+    {cx:xTop,cy:yTop,s:theta,e:180,val:180-theta,cls:'assess-shade-blue'},
+    {cx:xTop,cy:yTop,s:180,e:180+theta,val:theta,cls:'assess-shade-gold'},
+    {cx:xTop,cy:yTop,s:180+theta,e:360,val:180-theta,cls:'assess-shade-blue'},
+    {cx:xBot,cy:yBot,s:0,e:theta,val:theta,cls:'assess-shade-gold'},
+    {cx:xBot,cy:yBot,s:theta,e:180,val:180-theta,cls:'assess-shade-blue'},
+    {cx:xBot,cy:yBot,s:180,e:180+theta,val:theta,cls:'assess-shade-gold'},
+    {cx:xBot,cy:yBot,s:180+theta,e:360,val:180-theta,cls:'assess-shade-blue'}
+  ];
+  const shade=sectors.map((sec,i)=> i===given||i===missing ? tSector(sec.cx,sec.cy,52,sec.s,sec.e,sec.cls) : '').join('');
+  const labels=sectors.map((sec,i)=>{
+    if(i!==given && i!==missing) return '';
+    const mid=sec.s+((sec.e-sec.s+360)%360)/2;
+    const p=tPolar(sec.cx,sec.cy,78,mid);
+    return tText(p.x,p.y,i===missing?'x':sec.val+'°',i===missing?'gold':(sec.val===theta?'gold':'blue'));
+  }).join('');
+  const svg=`<svg viewBox="0 0 520 390">${tArrowDefs()}${shade}
+    <line class="assess-line" x1="50" y1="${yTop}" x2="470" y2="${yTop}" marker-start="url(#aw)" marker-end="url(#aw)"></line>
+    <line class="assess-line" x1="50" y1="${yBot}" x2="470" y2="${yBot}" marker-start="url(#aw)" marker-end="url(#aw)"></line>
+    <line class="assess-gold-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-start="url(#ag)" marker-end="url(#ag)"></line>
+    <circle cx="${xTop}" cy="${yTop}" r="8" fill="#f4c542"></circle>
+    <circle cx="${xBot}" cy="${yBot}" r="8" fill="#f4c542"></circle>
+    ${labels}
+  </svg>`;
+  return {topic:'Transversal', prompt:'One angle is given. Find the value of x.', svg, correct:values[missing], choices:tNumOptions(values[missing],10,180)};
+}
+
+function buildAnglesAssessment(){
+  const makers = [
+    makeAngleQuestion,
+    makeOppositeQuestion,
+    makeTriangleQuestion,
+    makeQuadrilateralQuestion,
+    makeTransversalQuestion
+  ];
+
+  let questions = [];
+  makers.forEach(make => {
+    for(let i=0;i<6;i++){
+      questions.push(make());
+    }
+  });
+
+  anglesAssessmentQuestions = tShuffle(questions);
+
+  document.getElementById('assessmentIntro').style.display = 'none';
+  document.getElementById('assessmentResult').style.display = 'none';
+  document.getElementById('assessmentTest').style.display = 'flex';
+  document.getElementById('assessmentStudentLine').textContent =
+    `${anglesAssessmentStudent.classValue} · ${anglesAssessmentStudent.lastName.toUpperCase()}, ${anglesAssessmentStudent.firstName.toUpperCase()}`;
+
+  renderAnglesAssessment();
+}
+
+function renderAnglesAssessment(){
+  const container = document.getElementById('assessmentQuestions');
+  container.innerHTML = '';
+
+  anglesAssessmentQuestions.forEach((question, index) => {
+    const card = document.createElement('div');
+    card.className = 'assessment-question-card';
+    card.dataset.index = index;
+
+    const optionsHtml = question.choices.map((choice, optIndex) => `
+      <button class="assessment-option" data-value="${String(choice.value).replace(/"/g,'&quot;')}" onclick="selectAssessmentAnswer(${index}, this)">
+        ${choice.label}
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="assessment-question-head">
+        <div class="question-number">Question ${index + 1}</div>
+        <div class="question-topic">${question.topic}</div>
+      </div>
+      <div class="assessment-question-body">
+        <div>
+          <div class="assessment-question-text">${question.prompt}</div>
+          <div class="assessment-figure">${question.svg}</div>
+        </div>
+        <div class="assessment-options">${optionsHtml}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.getElementById('assessmentSubmitPrompt').textContent = 'Answer all questions before submitting.';
+  document.getElementById('assessmentSubmitPrompt').style.color = '#082047';
+}
+
+function selectAssessmentAnswer(index, button){
+  const card = document.querySelector(`.assessment-question-card[data-index="${index}"]`);
+  card.querySelectorAll('.assessment-option').forEach(btn => btn.classList.remove('selected'));
+  button.classList.add('selected');
+  anglesAssessmentQuestions[index].studentAnswer = button.dataset.value;
+}
+
+function submitAnglesAssessment(){
+  const unanswered = anglesAssessmentQuestions.filter(q => q.studentAnswer === undefined).length;
+  const prompt = document.getElementById('assessmentSubmitPrompt');
+
+  if(unanswered > 0){
+    prompt.textContent = `Please answer all questions. Unanswered: ${unanswered}`;
+    prompt.style.color = '#c83232';
+    return;
+  }
+
+  let correctCount = 0;
+  anglesAssessmentQuestions.forEach((q, index) => {
+    const card = document.querySelector(`.assessment-question-card[data-index="${index}"]`);
+    card.querySelectorAll('.assessment-option').forEach(btn => {
+      btn.disabled = true;
+      if(String(btn.dataset.value) === String(q.correct)) btn.classList.add('correct');
+      if(btn.classList.contains('selected') && String(btn.dataset.value) !== String(q.correct)) btn.classList.add('wrong');
+    });
+    if(String(q.studentAnswer) === String(q.correct)) correctCount++;
+  });
+
+  const percent = Math.round((correctCount / anglesAssessmentQuestions.length) * 100);
+  showAssessmentResult(correctCount, percent);
+}
+
+function showAssessmentResult(correctCount, percent){
+  document.getElementById('assessmentTest').style.display = 'none';
+  const result = document.getElementById('assessmentResult');
+  result.style.display = 'flex';
+
+  const passed = percent >= 90;
+  result.innerHTML = `
+    <div class="result-card ${passed ? 'pass' : 'fail'}">
+      <h2>${passed ? 'Passed!' : 'Start Again'}</h2>
+      <div class="result-score">${percent}%</div>
+      <p>You answered ${correctCount} out of ${anglesAssessmentQuestions.length} questions correctly.</p>
+      <p>${passed ? 'Excellent work. You reached the passing score.' : 'You need 90% or higher to pass. A new randomized test will be generated.'}</p>
+      ${passed
+        ? `<button class="restart-test-btn" onclick="showMainAnimationPage()">BACK TO ANIMATIONS</button>`
+        : `<button class="restart-test-btn" onclick="retakeAnglesAssessment()">START AGAIN</button>`}
+    </div>
+  `;
+}
+
+function retakeAnglesAssessment(){
+  buildAnglesAssessment();
+}
+
+
+(function(){
+  const svg = document.getElementById('anglesSvg');
+  if(!svg) return;
+
+  const cx = 500, cy = 300;
+  const R = 355;
+  const arcR = 120;
+  let angle = 45; // degrees measured counterclockwise from the positive x-axis
+  let dragging = false;
+
+  const movingRay = document.getElementById('movingRay');
+  const handle = document.getElementById('handle');
+  const dragLabel = document.getElementById('angleDragLabel');
+  const sector = document.getElementById('angleSector');
+  const arc = document.getElementById('angleArc');
+  const rightMark = document.getElementById('rightMark');
+  const valueEl = document.getElementById('angleFigureValue');
+  const typeEl = document.getElementById('angleFigureType');
+
+  function polarPoint(radius, deg){
+    const rad = -deg * Math.PI / 180;
+    return {
+      x: cx + radius * Math.cos(rad),
+      y: cy + radius * Math.sin(rad)
+    };
+  }
+
+  function describeSector(deg){
+    const p1 = polarPoint(140, 0);
+    const p2 = polarPoint(140, deg);
+    const largeArc = deg > 180 ? 1 : 0;
+    return `M ${cx} ${cy} L ${p1.x} ${p1.y} A 140 140 0 ${largeArc} 0 ${p2.x} ${p2.y} Z`;
+  }
+
+  function describeArc(deg){
+    const p1 = polarPoint(120, 0);
+    const p2 = polarPoint(120, deg);
+    const largeArc = deg > 180 ? 1 : 0;
+    return `M ${p1.x} ${p1.y} A ${arcR} ${arcR} 0 ${largeArc} 0 ${p2.x} ${p2.y}`;
+  }
+
+  function classify(deg){
+    if (Math.abs(deg - 90) <= 1) return 'Right Angle';
+    if (deg < 90) return 'Acute Angle';
+    return 'Obtuse Angle';
+  }
+
+  function updateAngle(newAngle){
+    angle = Math.max(0, Math.min(180, newAngle));
+    const end = polarPoint(R, angle);
+    movingRay.setAttribute('x2', end.x);
+    movingRay.setAttribute('y2', end.y);
+    handle.setAttribute('cx', end.x);
+    handle.setAttribute('cy', end.y);
+    dragLabel.setAttribute('x', end.x);
+    dragLabel.setAttribute('y', end.y - 24);
+
+    sector.setAttribute('d', describeSector(angle));
+    arc.setAttribute('d', describeArc(angle));
+
+    const rounded = Math.round(angle);
+    const labelPoint = polarPoint(180, angle / 2);
+    valueEl.setAttribute('x', labelPoint.x);
+    valueEl.setAttribute('y', labelPoint.y - 8);
+    valueEl.textContent = rounded + '°';
+
+    typeEl.setAttribute('x', labelPoint.x);
+    typeEl.setAttribute('y', labelPoint.y + 28);
+    typeEl.textContent = classify(rounded);
+
+    rightMark.classList.toggle('show', Math.abs(rounded - 90) <= 1);
+  }
+
+
+  // opposite angles interactive
+  (function(){
+    const svg = document.getElementById('oppositeSvg');
+    if(!svg) return;
+
+    const cx = 500, cy = 280;
+    const L = 315;
+    const r = 105;
+    let theta = 45;
+    let dragging = false;
+
+    const rot = document.getElementById('oppRotLine');
+    const h1 = document.getElementById('oppHandle1');
+    const h2 = document.getElementById('oppHandle2');
+    const s1 = document.getElementById('oppSector1');
+    const s2 = document.getElementById('oppSector2');
+    const s3 = document.getElementById('oppSector3');
+    const s4 = document.getElementById('oppSector4');
+    const label1 = document.getElementById('oppLabel1');
+    const label2 = document.getElementById('oppLabel2');
+    const label3 = document.getElementById('oppLabel3');
+    const label4 = document.getElementById('oppLabel4');
+
+    function point(radius, deg){
+      const rad = deg * Math.PI / 180;
+      return {x: cx + radius * Math.cos(rad), y: cy + radius * Math.sin(rad)};
+    }
+
+    function sector(startDeg, endDeg){
+      let delta = endDeg - startDeg;
+      while (delta < 0) delta += 360;
+      const largeArc = delta > 180 ? 1 : 0;
+      const p1 = point(r, startDeg);
+      const p2 = point(r, endDeg);
+      return `M ${cx} ${cy} L ${p1.x} ${p1.y} A ${r} ${r} 0 ${largeArc} 1 ${p2.x} ${p2.y} Z`;
+    }
+
+    function update(newTheta){
+      theta = Math.max(10, Math.min(170, newTheta));
+      const rad = theta * Math.PI / 180;
+      const x1 = cx - L * Math.cos(rad);
+      const y1 = cy - L * Math.sin(rad);
+      const x2 = cx + L * Math.cos(rad);
+      const y2 = cy + L * Math.sin(rad);
+
+      rot.setAttribute('x1', x1);
+      rot.setAttribute('y1', y1);
+      rot.setAttribute('x2', x2);
+      rot.setAttribute('y2', y2);
+      h1.setAttribute('cx', x1);
+      h1.setAttribute('cy', y1);
+      h2.setAttribute('cx', x2);
+      h2.setAttribute('cy', y2);
+
+      s1.setAttribute('d', sector(0, theta));
+      s2.setAttribute('d', sector(theta, 180));
+      s3.setAttribute('d', sector(180, 180 + theta));
+      s4.setAttribute('d', sector(180 + theta, 360));
+
+      const gold = Math.round(theta);
+      const blue = 180 - gold;
+      function setLabel(el, radius, deg, value){
+        const p = point(radius, deg);
+        el.setAttribute('x', p.x);
+        el.setAttribute('y', p.y);
+        el.textContent = value + '°';
+      }
+
+      setLabel(label1, 70, theta / 2, gold);
+      setLabel(label2, 76, theta + (180 - theta) / 2, blue);
+      setLabel(label3, 70, 180 + theta / 2, gold);
+      setLabel(label4, 76, 180 + theta + (180 - theta) / 2, blue);
+    }
+
+    function clientToSvgPoint(evt){
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function setFromPointer(evt){
+      const p = clientToSvgPoint(evt);
+      let deg = Math.atan2(p.y - cy, p.x - cx) * 180 / Math.PI;
+      if (deg < 0) deg += 360;
+      if (deg >= 180) deg -= 180;
+      update(deg);
+    }
+
+    function startDrag(evt){
+      dragging = true;
+      setFromPointer(evt);
+      if (evt.target.setPointerCapture) {
+        try { evt.target.setPointerCapture(evt.pointerId); } catch(e){}
+      }
+    }
+    function moveDrag(evt){ if (dragging) setFromPointer(evt); }
+    function endDrag(){ dragging = false; }
+
+    [rot, h1, h2].forEach(el => el.addEventListener('pointerdown', startDrag));
+    svg.addEventListener('pointermove', moveDrag);
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointerleave', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    update(theta);
+  })();
+
+  // triangle interactive
+  (function(){
+    const svg = document.getElementById('triangleSvg');
+    if(!svg) return;
+
+    const A = {x:260, y:420};
+    const B = {x:760, y:420};
+    const C = {x:500, y:150};
+    let dragging = false;
+
+    const poly = document.getElementById('triangleShape');
+    const topV = document.getElementById('triTopVertex');
+    const topH = document.getElementById('triTopHandle');
+    const labelDrag = svg.querySelector('.grab-label');
+    const sA = document.getElementById('triSectorA');
+    const sB = document.getElementById('triSectorB');
+    const sC = document.getElementById('triSectorC');
+    const lA = document.getElementById('triLabelA');
+    const lB = document.getElementById('triLabelB');
+    const lC = document.getElementById('triLabelC');
+    const rA = document.getElementById('triRightA');
+    const rB = document.getElementById('triRightB');
+    const rC = document.getElementById('triRightC');
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function svgPoint(evt){
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function length(v){ return Math.hypot(v.x, v.y); }
+    function unit(v){
+      const len = length(v) || 1;
+      return {x:v.x/len, y:v.y/len};
+    }
+    function angleOf(v){ return Math.atan2(v.y, v.x); }
+    function radToDeg(r){ return r * 180 / Math.PI; }
+
+    function interiorAngle(pPrev, p, pNext){
+      const u1 = unit({x:pPrev.x-p.x, y:pPrev.y-p.y});
+      const u2 = unit({x:pNext.x-p.x, y:pNext.y-p.y});
+      const dot = clamp(u1.x*u2.x + u1.y*u2.y, -1, 1);
+      return Math.acos(dot);
+    }
+
+    function sectorPath(vertex, p1, p2, radius){
+      const v1 = unit({x:p1.x-vertex.x, y:p1.y-vertex.y});
+      const v2 = unit({x:p2.x-vertex.x, y:p2.y-vertex.y});
+      const a1 = angleOf(v1);
+      const a2 = angleOf(v2);
+      const bis = unit({x:v1.x+v2.x, y:v1.y+v2.y});
+      const ab = angleOf(bis);
+
+      const TAU = Math.PI * 2;
+      const ccw = (from, to) => ((to - from) % TAU + TAU) % TAU;
+      let start = a1, end = a2, sweep = 1;
+      if (!(ccw(a1, ab) < ccw(a1, a2))) {
+        start = a2;
+        end = a1;
+        sweep = 0;
+      }
+
+      const pStart = {x: vertex.x + radius * Math.cos(start), y: vertex.y + radius * Math.sin(start)};
+      const pEnd = {x: vertex.x + radius * Math.cos(end), y: vertex.y + radius * Math.sin(end)};
+      return `M ${vertex.x} ${vertex.y} L ${pStart.x} ${pStart.y} A ${radius} ${radius} 0 0 ${sweep} ${pEnd.x} ${pEnd.y} Z`;
+    }
+
+    function labelPos(vertex, p1, p2, radius, opposite=false){
+      const v1 = unit({x:p1.x-vertex.x, y:p1.y-vertex.y});
+      const v2 = unit({x:p2.x-vertex.x, y:p2.y-vertex.y});
+      const bis = unit({x:v1.x+v2.x, y:v1.y+v2.y});
+      const dir = opposite ? -1 : 1;
+      return {x:vertex.x + bis.x * radius * dir, y:vertex.y + bis.y * radius * dir};
+    }
+
+    function rightBoxPath(vertex, prev, next, size){
+      const u1 = unit({x:prev.x-vertex.x, y:prev.y-vertex.y});
+      const u2 = unit({x:next.x-vertex.x, y:next.y-vertex.y});
+      const p1 = {x:vertex.x + u1.x * size, y:vertex.y + u1.y * size};
+      const p2 = {x:vertex.x + u2.x * size, y:vertex.y + u2.y * size};
+      const p3 = {x:p1.x + u2.x * size, y:p1.y + u2.y * size};
+      return `M ${p1.x} ${p1.y} L ${p3.x} ${p3.y} L ${p2.x} ${p2.y}`;
+    }
+
+    function showRightBox(el, angle, vertex, prev, next){
+      if (Math.abs(angle - 90) <= 1) {
+        el.setAttribute('d', rightBoxPath(vertex, prev, next, 20));
+        el.classList.add('show');
+      } else {
+        el.classList.remove('show');
+        el.setAttribute('d', '');
+      }
+    }
+
+    function update(){
+      poly.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+      topV.setAttribute('cx', C.x);
+      topV.setAttribute('cy', C.y);
+      topH.setAttribute('cx', C.x);
+      topH.setAttribute('cy', C.y);
+      labelDrag.setAttribute('x', C.x);
+      labelDrag.setAttribute('y', C.y - 32);
+
+      sA.setAttribute('d', sectorPath(A, B, C, 58));
+      sB.setAttribute('d', sectorPath(B, C, A, 58));
+      sC.setAttribute('d', sectorPath(C, A, B, 48));
+
+      const angA = Math.round(radToDeg(interiorAngle(B, A, C)));
+      const angB = Math.round(radToDeg(interiorAngle(C, B, A)));
+      const angC = Math.round(radToDeg(interiorAngle(A, C, B)));
+
+      const posA = labelPos(A, B, C, 55, false);
+      const posB = labelPos(B, C, A, 55, false);
+      const posC = labelPos(C, A, B, 50, false);
+
+      lA.setAttribute('x', posA.x); lA.setAttribute('y', posA.y); lA.textContent = Math.abs(angA - 90) <= 1 ? '' : angA + '°';
+      lB.setAttribute('x', posB.x); lB.setAttribute('y', posB.y); lB.textContent = Math.abs(angB - 90) <= 1 ? '' : angB + '°';
+      lC.setAttribute('x', posC.x); lC.setAttribute('y', posC.y); lC.textContent = Math.abs(angC - 90) <= 1 ? '' : angC + '°';
+
+      showRightBox(rA, angA, A, B, C);
+      showRightBox(rB, angB, B, C, A);
+      showRightBox(rC, angC, C, A, B);
+    }
+
+    function startDrag(evt){
+      dragging = true;
+      moveDrag(evt);
+      if (evt.target.setPointerCapture) {
+        try { evt.target.setPointerCapture(evt.pointerId); } catch(e) {}
+      }
+    }
+
+    function moveDrag(evt){
+      if(!dragging) return;
+      const p = svgPoint(evt);
+      C.x = clamp(p.x, 350, 650);
+      C.y = clamp(p.y, 110, 340);
+      update();
+    }
+
+    function endDrag(){ dragging = false; }
+
+    [topV, topH].forEach(el => el.addEventListener('pointerdown', startDrag));
+    svg.addEventListener('pointermove', moveDrag);
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointerleave', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    update();
+  })();
+
+  // quadrilateral interactive
+  (function(){
+    const svg = document.getElementById('quadrilateralSvg');
+    if(!svg) return;
+
+    const A = {x:240, y:390};
+    const B = {x:330, y:150};
+    const C = {x:760, y:165};
+    const D = {x:815, y:420};
+    let dragging = false;
+
+    const poly = document.getElementById('quadShape');
+    const dragV = document.getElementById('quadDragVertex');
+    const dragH = document.getElementById('quadDragHandle');
+    const dragLabel = document.getElementById('quadGrabLabel');
+    const lA = document.getElementById('quadLabelA');
+    const lB = document.getElementById('quadLabelB');
+    const lC = document.getElementById('quadLabelC');
+    const lD = document.getElementById('quadLabelD');
+    const rA = document.getElementById('quadRightA');
+    const rB = document.getElementById('quadRightB');
+    const rC = document.getElementById('quadRightC');
+    const rD = document.getElementById('quadRightD');
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+    function svgPoint(evt){
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function length(v){ return Math.hypot(v.x, v.y); }
+    function unit(v){
+      const len = length(v) || 1;
+      return {x:v.x/len, y:v.y/len};
+    }
+    function radToDeg(r){ return r * 180 / Math.PI; }
+    function interiorAngle(prev, p, next){
+      const u1 = unit({x:prev.x-p.x, y:prev.y-p.y});
+      const u2 = unit({x:next.x-p.x, y:next.y-p.y});
+      const dot = Math.max(-1, Math.min(1, u1.x*u2.x + u1.y*u2.y));
+      return Math.acos(dot);
+    }
+    function centroid(points){
+      const sum = points.reduce((acc, p) => ({x:acc.x+p.x, y:acc.y+p.y}), {x:0,y:0});
+      return {x:sum.x/points.length, y:sum.y/points.length};
+    }
+    function labelPos(vertex, prev, next, center, radius){
+      const v1 = unit({x:prev.x-vertex.x, y:prev.y-vertex.y});
+      const v2 = unit({x:next.x-vertex.x, y:next.y-vertex.y});
+      let bis = {x:v1.x+v2.x, y:v1.y+v2.y};
+      if (Math.hypot(bis.x, bis.y) < 0.001) bis = {x:center.x-vertex.x, y:center.y-vertex.y};
+      bis = unit(bis);
+      const toCenter = unit({x:center.x-vertex.x, y:center.y-vertex.y});
+      if (bis.x*toCenter.x + bis.y*toCenter.y < 0) bis = {x:-bis.x, y:-bis.y};
+      return {x:vertex.x + bis.x*radius, y:vertex.y + bis.y*radius};
+    }
+
+    function rightBoxPath(vertex, prev, next, size){
+      const u1 = unit({x:prev.x-vertex.x, y:prev.y-vertex.y});
+      const u2 = unit({x:next.x-vertex.x, y:next.y-vertex.y});
+      const p1 = {x:vertex.x + u1.x * size, y:vertex.y + u1.y * size};
+      const p2 = {x:vertex.x + u2.x * size, y:vertex.y + u2.y * size};
+      const p3 = {x:p1.x + u2.x * size, y:p1.y + u2.y * size};
+      return `M ${p1.x} ${p1.y} L ${p3.x} ${p3.y} L ${p2.x} ${p2.y}`;
+    }
+
+    function showRightBox(el, angle, vertex, prev, next){
+      if (Math.abs(angle - 90) <= 1) {
+        el.setAttribute('d', rightBoxPath(vertex, prev, next, 20));
+        el.classList.add('show');
+      } else {
+        el.classList.remove('show');
+        el.setAttribute('d', '');
+      }
+    }
+
+    function update(){
+      poly.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`);
+      dragV.setAttribute('cx', C.x);
+      dragV.setAttribute('cy', C.y);
+      dragH.setAttribute('cx', C.x);
+      dragH.setAttribute('cy', C.y);
+      dragLabel.setAttribute('x', C.x);
+      dragLabel.setAttribute('y', C.y - 32);
+
+      const pts = [A,B,C,D];
+      const ctr = centroid(pts);
+      const angA = Math.round(radToDeg(interiorAngle(D, A, B)));
+      const angB = Math.round(radToDeg(interiorAngle(A, B, C)));
+      const angC = Math.round(radToDeg(interiorAngle(B, C, D)));
+      const angD = 360 - angA - angB - angC;
+
+      const pA = labelPos(A, D, B, ctr, 86);
+      const pB = labelPos(B, A, C, ctr, 86);
+      const pC = labelPos(C, B, D, ctr, 82);
+      const pD = labelPos(D, C, A, ctr, 88);
+
+      lA.setAttribute('x', pA.x); lA.setAttribute('y', pA.y); lA.textContent = Math.abs(angA - 90) <= 1 ? '' : angA + '°';
+      lB.setAttribute('x', pB.x); lB.setAttribute('y', pB.y); lB.textContent = Math.abs(angB - 90) <= 1 ? '' : angB + '°';
+      lC.setAttribute('x', pC.x); lC.setAttribute('y', pC.y); lC.textContent = Math.abs(angC - 90) <= 1 ? '' : angC + '°';
+      lD.setAttribute('x', pD.x); lD.setAttribute('y', pD.y); lD.textContent = Math.abs(angD - 90) <= 1 ? '' : angD + '°';
+
+      showRightBox(rA, angA, A, D, B);
+      showRightBox(rB, angB, B, A, C);
+      showRightBox(rC, angC, C, B, D);
+      showRightBox(rD, angD, D, C, A);
+    }
+
+    function startDrag(evt){
+      dragging = true;
+      moveDrag(evt);
+      if (evt.target.setPointerCapture) {
+        try { evt.target.setPointerCapture(evt.pointerId); } catch(e) {}
+      }
+    }
+    function moveDrag(evt){
+      if(!dragging) return;
+      const p = svgPoint(evt);
+      C.x = clamp(p.x, 560, 860);
+      C.y = clamp(p.y, 120, 285);
+      update();
+    }
+    function endDrag(){ dragging = false; }
+
+    [dragV, dragH].forEach(el => el.addEventListener('pointerdown', startDrag));
+    svg.addEventListener('pointermove', moveDrag);
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointerleave', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    update();
+  })();
+
+  // transversal interactive
+  (function(){
+    const svg = document.getElementById('transversalSvg');
+    if(!svg) return;
+
+    const cx = 500, cy = 280;
+    const yTop = 170, yBottom = 390;
+    const lineLen = 360;
+    const handleDist = 270;
+    const arcR = 56;
+    let phi = 55; // degrees in SVG coordinates (y positive downward)
+    let dragging = false;
+
+    const transLine = document.getElementById('transLine');
+    const topPoint = document.getElementById('transTopPoint');
+    const bottomPoint = document.getElementById('transBottomPoint');
+    const handle = document.getElementById('transHandle');
+    const grab = document.getElementById('transGrabLabel');
+    const sectors = Array.from({length:8}, (_,i)=>document.getElementById(`transSector${i+1}`));
+    const labels = Array.from({length:8}, (_,i)=>document.getElementById(`transVal${i+1}`));
+
+    function pt(x0, y0, radius, deg){
+      const rad = deg * Math.PI / 180;
+      return {x:x0 + radius * Math.cos(rad), y:y0 + radius * Math.sin(rad)};
+    }
+
+    function sectorPath(cx0, cy0, startDeg, endDeg, r){
+      let delta = (endDeg - startDeg + 360) % 360;
+      const large = delta > 180 ? 1 : 0;
+      const p1 = pt(cx0, cy0, r, startDeg);
+      const p2 = pt(cx0, cy0, r, endDeg);
+      return `M ${cx0} ${cy0} L ${p1.x} ${p1.y} A ${r} ${r} 0 ${large} 1 ${p2.x} ${p2.y} Z`;
+    }
+
+    function labelPos(cx0, cy0, startDeg, endDeg, r){
+      let delta = (endDeg - startDeg + 360) % 360;
+      let mid = (startDeg + delta / 2) % 360;
+      return pt(cx0, cy0, r, mid);
+    }
+
+    function setValue(label, sectorEl, x, y, value, acute){
+      label.setAttribute('x', x);
+      label.setAttribute('y', y);
+      label.textContent = value + '°';
+      label.classList.remove('acute', 'obtuse');
+      label.classList.add(acute ? 'acute' : 'obtuse');
+      sectorEl.setAttribute('class', acute ? 'trans-sector-acute' : 'trans-sector-obtuse');
+    }
+
+    function update(newPhi){
+      phi = Math.max(20, Math.min(160, newPhi));
+      const rad = phi * Math.PI / 180;
+      const sin = Math.sin(rad);
+      const cos = Math.cos(rad);
+
+      const x1 = cx - lineLen * cos;
+      const y1 = cy - lineLen * sin;
+      const x2 = cx + lineLen * cos;
+      const y2 = cy + lineLen * sin;
+      transLine.setAttribute('x1', x1);
+      transLine.setAttribute('y1', y1);
+      transLine.setAttribute('x2', x2);
+      transLine.setAttribute('y2', y2);
+
+      const tTop = (yTop - cy) / sin;
+      const tBottom = (yBottom - cy) / sin;
+      const xTop = cx + tTop * cos;
+      const xBottom = cx + tBottom * cos;
+      topPoint.setAttribute('cx', xTop);
+      topPoint.setAttribute('cy', yTop);
+      bottomPoint.setAttribute('cx', xBottom);
+      bottomPoint.setAttribute('cy', yBottom);
+
+      const h = pt(cx, cy, handleDist, phi + 180);
+      handle.setAttribute('cx', h.x);
+      handle.setAttribute('cy', h.y);
+      grab.setAttribute('x', h.x);
+      grab.setAttribute('y', h.y - 30);
+
+      const topAngles = [0, phi, 180, phi + 180];
+      const bottomAngles = [0, phi, 180, phi + 180];
+      const topSectors = [[topAngles[0], topAngles[1]], [topAngles[1], topAngles[2]], [topAngles[2], topAngles[3]], [topAngles[3], 360]];
+      const bottomSectors = [[bottomAngles[0], bottomAngles[1]], [bottomAngles[1], bottomAngles[2]], [bottomAngles[2], bottomAngles[3]], [bottomAngles[3], 360]];
+
+      const values = [Math.round(phi), Math.round(180 - phi), Math.round(phi), Math.round(180 - phi)];
+      const acuteFlags = values.map(v => v <= 90);
+
+      topSectors.forEach((s, i) => {
+        sectors[i].setAttribute('d', sectorPath(xTop, yTop, s[0], s[1], arcR));
+        const lp = labelPos(xTop, yTop, s[0], s[1], 84);
+        setValue(labels[i], sectors[i], lp.x, lp.y, values[i], acuteFlags[i]);
+      });
+      bottomSectors.forEach((s, i) => {
+        sectors[i+4].setAttribute('d', sectorPath(xBottom, yBottom, s[0], s[1], arcR));
+        const lp = labelPos(xBottom, yBottom, s[0], s[1], 84);
+        setValue(labels[i+4], sectors[i+4], lp.x, lp.y, values[i], acuteFlags[i]);
+      });
+    }
+
+    function svgPoint(evt){
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function setFromPointer(evt){
+      const p = svgPoint(evt);
+      let deg = Math.atan2(p.y - cy, p.x - cx) * 180 / Math.PI;
+      if (deg < 0) deg += 360;
+      if (deg > 180) deg -= 180;
+      update(deg);
+    }
+
+    function startDrag(evt){
+      dragging = true;
+      setFromPointer(evt);
+      if (evt.target.setPointerCapture) {
+        try { evt.target.setPointerCapture(evt.pointerId); } catch(e){}
+      }
+    }
+    function moveDrag(evt){ if (dragging) setFromPointer(evt); }
+    function endDrag(){ dragging = false; }
+
+    [handle, transLine].forEach(el => el.addEventListener('pointerdown', startDrag));
+    svg.addEventListener('pointermove', moveDrag);
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointerleave', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    update(phi);
+  })();
+
+  function clientToSvgPoint(evt){
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function setFromPointer(evt){
+    const p = clientToSvgPoint(evt);
+    const dx = p.x - cx;
+    const dy = cy - p.y;
+    let deg = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    if (deg > 180) deg = 180; // keep full top semicircle available from 0° to 180°
+    updateAngle(deg);
+  }
+
+  function startDrag(evt){
+    dragging = true;
+    setFromPointer(evt);
+    if (evt.target.setPointerCapture) {
+      try { evt.target.setPointerCapture(evt.pointerId); } catch(e){}
+    }
+  }
+  function moveDrag(evt){ if(dragging) setFromPointer(evt); }
+  function endDrag(){ dragging = false; }
+
+  [handle, movingRay].forEach(el => {
+    el.addEventListener('pointerdown', startDrag);
+  });
+  svg.addEventListener('pointermove', moveDrag);
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointerleave', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  updateAngle(angle);
+})();
+
+let currentPracticeTopic = 'angles';
+let currentPracticeAnswer = null;
+
+function setPracticeTopic(topic, btn){
+  currentPracticeTopic = topic;
+  document.querySelectorAll('.practice-topic').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  generatePracticeQuestion();
+}
+
+function randInt(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffleArray(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function polar(cx, cy, r, deg){
+  const rad = deg * Math.PI / 180;
+  return {x:cx + r*Math.cos(rad), y:cy + r*Math.sin(rad)};
+}
+
+function svgAngleSector(cx, cy, r, startDeg, endDeg){
+  let delta = (endDeg - startDeg + 360) % 360;
+  const large = delta > 180 ? 1 : 0;
+  const p1 = polar(cx, cy, r, startDeg);
+  const p2 = polar(cx, cy, r, endDeg);
+  return `M ${cx} ${cy} L ${p1.x} ${p1.y} A ${r} ${r} 0 ${large} 1 ${p2.x} ${p2.y} Z`;
+}
+
+function makeOptions(correct){
+  const set = new Set([correct]);
+  while(set.size < 4){
+    const d = [10,15,20,25,30,35,40][randInt(0,6)];
+    const val = Math.max(10, Math.min(170, correct + (Math.random() < .5 ? -d : d)));
+    if(val !== correct) set.add(val);
+  }
+  return shuffleArray([...set]);
+}
+
+function renderOptions(options){
+  const box = document.getElementById('practiceOptions');
+  box.innerHTML = '';
+  document.getElementById('practiceFeedback').textContent = '';
+  options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'answer-choice';
+    b.textContent = opt + '°';
+    b.onclick = () => checkPracticeAnswer(opt, b);
+    box.appendChild(b);
+  });
+}
+
+function checkPracticeAnswer(value, btn){
+  document.querySelectorAll('.answer-choice').forEach(b => {
+    b.disabled = true;
+    if(parseInt(b.textContent) === currentPracticeAnswer) b.classList.add('correct');
+  });
+  if(value === currentPracticeAnswer){
+    btn.classList.add('correct');
+    document.getElementById('practiceFeedback').textContent = 'Correct!';
+  }else{
+    btn.classList.add('wrong');
+    document.getElementById('practiceFeedback').textContent = 'Try the next one.';
+  }
+}
+
+
+function distance(p, q){
+  return Math.hypot(p.x - q.x, p.y - q.y);
+}
+
+function unitVec(v){
+  const len = Math.hypot(v.x, v.y) || 1;
+  return {x:v.x/len, y:v.y/len};
+}
+
+function angleAt(prev, p, next){
+  const u1 = unitVec({x:prev.x-p.x, y:prev.y-p.y});
+  const u2 = unitVec({x:next.x-p.x, y:next.y-p.y});
+  const dot = Math.max(-1, Math.min(1, u1.x*u2.x + u1.y*u2.y));
+  return Math.acos(dot) * 180 / Math.PI;
+}
+
+function polygonCentroid(points){
+  const sum = points.reduce((a,p)=>({x:a.x+p.x,y:a.y+p.y}), {x:0,y:0});
+  return {x:sum.x/points.length, y:sum.y/points.length};
+}
+
+function insideLabelPoint(vertex, prev, next, center, radius){
+  const u1 = unitVec({x:prev.x-vertex.x, y:prev.y-vertex.y});
+  const u2 = unitVec({x:next.x-vertex.x, y:next.y-vertex.y});
+  let bis = {x:u1.x+u2.x, y:u1.y+u2.y};
+  if(Math.hypot(bis.x,bis.y) < .001) bis = {x:center.x-vertex.x, y:center.y-vertex.y};
+  bis = unitVec(bis);
+  const toCenter = unitVec({x:center.x-vertex.x, y:center.y-vertex.y});
+  if(bis.x*toCenter.x + bis.y*toCenter.y < 0) bis = {x:-bis.x, y:-bis.y};
+  return {x:vertex.x + bis.x*radius, y:vertex.y + bis.y*radius};
+}
+
+function svgSector(cx, cy, r, startDeg, endDeg, cls, opacity=1){
+  const p1 = polar(cx, cy, r, startDeg);
+  const p2 = polar(cx, cy, r, endDeg);
+  let delta = (endDeg - startDeg + 360) % 360;
+  const large = delta > 180 ? 1 : 0;
+  return `<path class="${cls}" opacity="${opacity}" d="M ${cx} ${cy} L ${p1.x} ${p1.y} A ${r} ${r} 0 ${large} 1 ${p2.x} ${p2.y} Z"></path>`;
+}
+
+function addValueText(x, y, text, extraClass=''){
+  return `<text class="practice-value ${extraClass}" x="${x}" y="${y}">${text}</text>`;
+}
+
+
+function generatePracticeQuestion(){
+  const svg = document.getElementById('practiceSvg');
+  const title = document.getElementById('practiceTitle');
+  const q = document.getElementById('practiceQuestion');
+  if(!svg || !title || !q) return;
+  svg.innerHTML = '';
+
+  if(currentPracticeTopic === 'angles') generateAnglesPractice(svg, title, q);
+  if(currentPracticeTopic === 'opposite') generateOppositePractice(svg, title, q);
+  if(currentPracticeTopic === 'triangle') generateTrianglePractice(svg, title, q);
+  if(currentPracticeTopic === 'quadrilateral') generateQuadrilateralPractice(svg, title, q);
+  if(currentPracticeTopic === 'transversal') generateTransversalPractice(svg, title, q);
+}
+
+function generateAnglesPractice(svg, title, q){
+  title.textContent = 'ANGLES PRACTICE';
+  svg.innerHTML = '';
+
+  const type = randInt(1, 4);
+
+  if(type === 1){
+    generateRightAnglePartitionPractice(svg, q, 2);
+    return;
+  }
+
+  if(type === 2){
+    generateRightAnglePartitionPractice(svg, q, 3);
+    return;
+  }
+
+  if(type === 3){
+    generateStraightAnglePartitionPractice(svg, q, Math.random() < 0.5 ? 2 : 3);
+    return;
+  }
+
+  generateAngleTypePractice(svg, q);
+}
+
+function generateRightAnglePartitionPractice(svg, q, partsCount){
+  q.textContent = partsCount === 2
+    ? 'A right angle is partitioned into two angles. Find x.'
+    : 'A right angle is partitioned into three angles. Find x.';
+
+  const cx = 260, cy = 340;
+  const R = 245;
+  let parts;
+
+  if(partsCount === 2){
+    const a = randInt(25, 65);
+    parts = [a, 90 - a];
+  }else{
+    const a = randInt(18, 38);
+    const b = randInt(18, 42);
+    const c = 90 - a - b;
+    if(c < 15) return generateRightAnglePartitionPractice(svg, q, 3);
+    parts = [a, b, c];
+  }
+
+  const missing = randInt(0, parts.length - 1);
+  currentPracticeAnswer = parts[missing];
+
+  const boundaries = [0];
+  parts.forEach(v => boundaries.push(boundaries[boundaries.length - 1] - v));
+
+  const labels = parts.map((v, i) => i === missing ? 'x' : v + '°');
+  const rayLines = boundaries.slice(1, -1).map(deg => {
+    const p = polar(cx, cy, R, deg);
+    return `<line class="practice-line" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" marker-end="url(#aArrow)"></line>`;
+  }).join('');
+
+  const sectorPaths = parts.map((v, i) => {
+    return svgAngleSector(cx, cy, 105 + i*8, boundaries[i], boundaries[i+1]);
+  }).join('');
+
+  const valueTexts = parts.map((v, i) => {
+    const mid = (boundaries[i] + boundaries[i+1]) / 2;
+    const p = polar(cx, cy, 142, mid);
+    return addValueText(p.x, p.y, labels[i], i === missing ? 'gold' : '');
+  }).join('');
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="aArrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f7fbff"/></marker>
+    </defs>
+    ${parts.map((v,i)=>`<path class="${i===missing?'practice-shade-gold':'practice-shade-blue'}" d="${svgAngleSector(cx, cy, 104, boundaries[i], boundaries[i+1]).match(/d="([^"]+)"/)?.[1] || ''}"></path>`).join('')}
+    <line class="practice-line" x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" marker-end="url(#aArrow)"></line>
+    <line class="practice-line" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R}" marker-end="url(#aArrow)"></line>
+    ${rayLines}
+    <path d="M ${cx+52} ${cy} L ${cx+52} ${cy-52} L ${cx} ${cy-52}" fill="none" stroke="#ffe38a" stroke-width="5"></path>
+    <circle cx="${cx}" cy="${cy}" r="10" fill="#f4c542"></circle>
+    ${valueTexts}
+    <text class="practice-value gold" x="530" y="390">Total = 90°</text>
+  `;
+
+  renderOptions(makeOptions(currentPracticeAnswer));
+}
+
+function generateStraightAnglePartitionPractice(svg, q, partsCount){
+  q.textContent = partsCount === 2
+    ? 'A straight angle is partitioned into two angles. Find x.'
+    : 'A straight angle is partitioned into three angles. Find x.';
+
+  const cx = 380, cy = 320;
+  const R = 290;
+  let parts;
+
+  if(partsCount === 2){
+    const a = randInt(45, 135);
+    parts = [a, 180 - a];
+  }else{
+    const a = randInt(35, 75);
+    const b = randInt(40, 85);
+    const c = 180 - a - b;
+    if(c < 25) return generateStraightAnglePartitionPractice(svg, q, 3);
+    parts = [a, b, c];
+  }
+
+  const missing = randInt(0, parts.length - 1);
+  currentPracticeAnswer = parts[missing];
+
+  const boundaries = [180];
+  parts.forEach(v => boundaries.push(boundaries[boundaries.length - 1] + v));
+
+  const valueTexts = parts.map((v, i) => {
+    let delta = (boundaries[i+1] - boundaries[i]);
+    const mid = boundaries[i] + delta/2;
+    const p = polar(cx, cy, 135, mid);
+    return addValueText(p.x, p.y, i === missing ? 'x' : v + '°', i === missing ? 'gold' : '');
+  }).join('');
+
+  const rayLines = boundaries.slice(1, -1).map(deg => {
+    const p = polar(cx, cy, R, deg);
+    return `<line class="practice-gold-line" x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" marker-end="url(#sArrowGold)"></line>`;
+  }).join('');
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="sArrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f7fbff"/></marker>
+      <marker id="sArrowGold" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f4c542"/></marker>
+    </defs>
+    ${parts.map((v,i)=>svgSector(cx, cy, 105, boundaries[i], boundaries[i+1], i===missing?'practice-shade-gold':'practice-shade-blue', 1)).join('')}
+    <line class="practice-line" x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" marker-start="url(#sArrow)" marker-end="url(#sArrow)"></line>
+    ${rayLines}
+    <circle cx="${cx}" cy="${cy}" r="10" fill="#f4c542"></circle>
+    ${valueTexts}
+    <text class="practice-value gold" x="400" y="405">Total = 180°</text>
+  `;
+
+  renderOptions(makeOptions(currentPracticeAnswer));
+}
+
+function generateAngleTypePractice(svg, q){
+  q.textContent = 'What type of angle is shown?';
+
+  const choices = [
+    {name:'Acute', min:25, max:75},
+    {name:'Right', min:90, max:90},
+    {name:'Obtuse', min:105, max:155}
+  ];
+  const chosen = choices[randInt(0, choices.length - 1)];
+  const angle = chosen.min === chosen.max ? chosen.min : randInt(chosen.min, chosen.max);
+  currentPracticeAnswer = chosen.name;
+
+  const cx = 290, cy = 315, R = 245;
+  const end = polar(cx, cy, R, -angle);
+  const label = polar(cx, cy, 130, -angle/2);
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="typeArrowW" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f7fbff"/></marker>
+      <marker id="typeArrowG" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f4c542"/></marker>
+    </defs>
+    <path class="practice-shade-gold" d="${svgAngleSector(cx, cy, 105, 0, -angle).match(/d="([^"]+)"/)?.[1] || ''}"></path>
+    <line class="practice-line" x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" marker-end="url(#typeArrowW)"></line>
+    <line class="practice-gold-line" x1="${cx}" y1="${cy}" x2="${end.x}" y2="${end.y}" marker-end="url(#typeArrowG)"></line>
+    ${angle === 90 ? `<path d="M ${cx+54} ${cy} L ${cx+54} ${cy-54} L ${cx} ${cy-54}" fill="none" stroke="#ffe38a" stroke-width="5"></path>` : ''}
+    <circle cx="${cx}" cy="${cy}" r="10" fill="#f4c542"></circle>
+    <text class="practice-value gold" x="${label.x}" y="${label.y}">?</text>
+  `;
+
+  const options = shuffleArray(['Acute', 'Right', 'Obtuse']);
+  const box = document.getElementById('practiceOptions');
+  box.innerHTML = '';
+  document.getElementById('practiceFeedback').textContent = '';
+  options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'answer-choice';
+    b.textContent = opt;
+    b.onclick = () => {
+      document.querySelectorAll('.answer-choice').forEach(btn => {
+        btn.disabled = true;
+        if(btn.textContent === currentPracticeAnswer) btn.classList.add('correct');
+      });
+      if(opt === currentPracticeAnswer){
+        b.classList.add('correct');
+        document.getElementById('practiceFeedback').textContent = 'Correct!';
+      }else{
+        b.classList.add('wrong');
+        document.getElementById('practiceFeedback').textContent = 'Try the next one.';
+      }
+    };
+    box.appendChild(b);
+  });
+}
+
+function generateOppositePractice(svg, title, q){
+  title.textContent = 'OPPOSITE ANGLES PRACTICE';
+  q.textContent = 'One angle is given. Find the value of x.';
+
+  const a = randInt(30, 80);
+  const cx = 400, cy = 240, L = 300, theta = a;
+
+  const values = [a, 180 - a, a, 180 - a];
+  const sectors = [
+    {s:0, e:theta, cls:'practice-shade-gold'},
+    {s:theta, e:180, cls:'practice-shade-blue'},
+    {s:180, e:180+theta, cls:'practice-shade-gold'},
+    {s:180+theta, e:360, cls:'practice-shade-blue'}
+  ];
+
+  let givenIndex = randInt(0, 3);
+  let xIndex = randInt(0, 3);
+  while(xIndex === givenIndex) xIndex = randInt(0, 3);
+
+  currentPracticeAnswer = values[xIndex];
+
+  const p1 = polar(cx, cy, L, 180 + theta);
+  const p2 = polar(cx, cy, L, theta);
+
+  function midLabel(sec, r=132){
+    let delta = (sec.e - sec.s + 360) % 360;
+    return polar(cx, cy, r, sec.s + delta / 2);
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="oW" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f7fbff"/></marker>
+      <marker id="oG" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f4c542"/></marker>
+    </defs>
+    ${sectors.map((sec, i) => {
+      if(i === givenIndex || i === xIndex){
+        return svgSector(cx, cy, 95, sec.s, sec.e, sec.cls, 1);
+      }
+      return '';
+    }).join('')}
+    <line class="practice-line" x1="100" y1="${cy}" x2="700" y2="${cy}" marker-start="url(#oW)" marker-end="url(#oW)"></line>
+    <line class="practice-gold-line" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" marker-start="url(#oG)" marker-end="url(#oG)"></line>
+    <circle cx="${cx}" cy="${cy}" r="8" fill="#f4c542"></circle>
+    ${sectors.map((sec, i) => {
+      const p = midLabel(sec);
+      if(i === givenIndex) return addValueText(p.x, p.y, values[i] + '°', values[i] === a ? 'gold' : 'blue');
+      if(i === xIndex) return addValueText(p.x, p.y, 'x', 'gold');
+      return '';
+    }).join('')}
+  `;
+
+  renderOptions(makeOptions(currentPracticeAnswer));
+}
+
+function generateTrianglePractice(svg, title, q){
+  title.textContent = 'TRIANGLE PRACTICE';
+  q.textContent = 'Find the missing interior angle.';
+
+  const A = {x:randInt(130,190), y:randInt(340,390)};
+  const B = {x:randInt(600,680), y:randInt(340,390)};
+  const C = {x:randInt(330,500), y:randInt(80,160)};
+  const pts = [A,B,C];
+  const ctr = polygonCentroid(pts);
+
+  let angles = [
+    Math.round(angleAt(C, A, B)),
+    Math.round(angleAt(A, B, C))
+  ];
+  angles.push(180 - angles[0] - angles[1]);
+
+  const missing = randInt(0,2);
+  currentPracticeAnswer = angles[missing];
+
+  const labelA = insideLabelPoint(A, C, B, ctr, 76);
+  const labelB = insideLabelPoint(B, A, C, ctr, 76);
+  const labelC = insideLabelPoint(C, B, A, ctr, 70);
+  const labels = [labelA, labelB, labelC];
+
+  svg.innerHTML = `
+    <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(244,197,66,.10)" stroke="#f7fbff" stroke-width="7" stroke-linejoin="round"></polygon>
+    <circle cx="${A.x}" cy="${A.y}" r="8" fill="#f4c542"></circle>
+    <circle cx="${B.x}" cy="${B.y}" r="8" fill="#f4c542"></circle>
+    <circle cx="${C.x}" cy="${C.y}" r="8" fill="#f4c542"></circle>
+    ${labels.map((p,i)=>addValueText(p.x, p.y, i===missing ? 'x' : angles[i]+'°', i===missing ? 'gold' : '')).join('')}
+    <text class="practice-value gold" x="400" y="438">Sum = 180°</text>
+  `;
+
+  renderOptions(makeOptions(currentPracticeAnswer));
+}
+
+function generateQuadrilateralPractice(svg, title, q){
+  title.textContent = 'QUADRILATERAL PRACTICE';
+  q.textContent = 'Find the missing interior angle.';
+
+  const A = {x:randInt(120,180), y:randInt(330,390)};
+  const B = {x:randInt(200,300), y:randInt(75,150)};
+  const C = {x:randInt(540,650), y:randInt(90,170)};
+  const D = {x:randInt(620,700), y:randInt(320,390)};
+  const pts = [A,B,C,D];
+  const ctr = polygonCentroid(pts);
+
+  let angles = [
+    Math.round(angleAt(D, A, B)),
+    Math.round(angleAt(A, B, C)),
+    Math.round(angleAt(B, C, D))
+  ];
+  angles.push(360 - angles[0] - angles[1] - angles[2]);
+
+  const missing = randInt(0,3);
+  currentPracticeAnswer = angles[missing];
+
+  const labelA = insideLabelPoint(A, D, B, ctr, 78);
+  const labelB = insideLabelPoint(B, A, C, ctr, 82);
+  const labelC = insideLabelPoint(C, B, D, ctr, 78);
+  const labelD = insideLabelPoint(D, C, A, ctr, 82);
+  const labels = [labelA, labelB, labelC, labelD];
+
+  svg.innerHTML = `
+    <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}" fill="rgba(244,197,66,.10)" stroke="#f7fbff" stroke-width="7" stroke-linejoin="round"></polygon>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="8" fill="#f4c542"></circle>`).join('')}
+    ${labels.map((p,i)=>addValueText(p.x, p.y, i===missing ? 'x' : angles[i]+'°', i===missing ? 'gold' : '')).join('')}
+    <text class="practice-value gold" x="400" y="438">Sum = 360°</text>
+  `;
+
+  renderOptions(makeOptions(currentPracticeAnswer));
+}
+
+function generateTransversalPractice(svg, title, q){
+  title.textContent = 'TRANSVERSAL PRACTICE';
+  q.textContent = 'One angle is given. Find the value of x.';
+
+  const theta = randInt(35, 75);
+  const values = [theta, 180-theta, theta, 180-theta, theta, 180-theta, theta, 180-theta];
+
+  let givenIndex = randInt(0,7);
+  let xIndex = randInt(0,7);
+  while(xIndex === givenIndex) xIndex = randInt(0,7);
+
+  currentPracticeAnswer = values[xIndex];
+
+  const yTop = 150, yBot = 350;
+  const cx = 400, cy = 250;
+  const rad = theta * Math.PI/180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  const xTop = cx + ((yTop-cy)/sin)*cos;
+  const xBot = cx + ((yBot-cy)/sin)*cos;
+
+  const L = 330;
+  const x1 = cx - L*cos, y1 = cy - L*sin;
+  const x2 = cx + L*cos, y2 = cy + L*sin;
+
+  const sectors = [
+    {cx:xTop, cy:yTop, s:0, e:theta, val:theta, cls:'practice-shade-gold'},
+    {cx:xTop, cy:yTop, s:theta, e:180, val:180-theta, cls:'practice-shade-blue'},
+    {cx:xTop, cy:yTop, s:180, e:180+theta, val:theta, cls:'practice-shade-gold'},
+    {cx:xTop, cy:yTop, s:180+theta, e:360, val:180-theta, cls:'practice-shade-blue'},
+    {cx:xBot, cy:yBot, s:0, e:theta, val:theta, cls:'practice-shade-gold'},
+    {cx:xBot, cy:yBot, s:theta, e:180, val:180-theta, cls:'practice-shade-blue'},
+    {cx:xBot, cy:yBot, s:180, e:180+theta, val:theta, cls:'practice-shade-gold'},
+    {cx:xBot, cy:yBot, s:180+theta, e:360, val:180-theta, cls:'practice-shade-blue'}
+  ];
+
+  function midLabel(sec){
+    let delta = (sec.e - sec.s + 360) % 360;
+    return polar(sec.cx, sec.cy, 92, sec.s + delta/2);
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <marker id="tW" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f7fbff"/></marker>
+      <marker id="tG" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f4c542"/></marker>
+    </defs>
+    ${sectors.map((sec,i)=>{
+      if(i === givenIndex || i === xIndex){
+        return svgSector(sec.cx, sec.cy, 62, sec.s, sec.e, sec.cls, 1);
+      }
+      return '';
+    }).join('')}
+    <line class="practice-line" x1="80" y1="${yTop}" x2="720" y2="${yTop}" marker-start="url(#tW)" marker-end="url(#tW)"></line>
+    <line class="practice-line" x1="80" y1="${yBot}" x2="720" y2="${yBot}" marker-start="url(#tW)" marker-end="url(#tW)"></line>
+    <line class="practice-gold-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-start="url(#tG)" marker-end="url(#tG)"></line>
+    <circle cx="${xTop}" cy="${yTop}" r="8" fill="#f4c542"></circle>
+    <circle cx="${xBot}" cy="${yBot}" r="8" fill="#f4c542"></circle>
+    ${sectors.map((sec,i)=>{
+      const p = midLabel(sec);
+      if(i === givenIndex) return addValueText(p.x, p.y, sec.val+'°', sec.val===theta ? 'gold':'blue');
+      if(i === xIndex) return addValueText(p.x, p.y, 'x', 'gold');
+      return '';
+    }).join('')}
+  `;
+
+  renderOptions(makeOptions(currentPracticeAnswer));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if(document.getElementById('practiceSvg')) generatePracticeQuestion();
+});
+
+</script>
+<div style="position:fixed;right:18px;bottom:12px;color:rgba(220,231,247,.55);font-size:12px;letter-spacing:.08em;z-index:5;">© DELTA MATEMÁTICA</div>
+</body>
+</html>
